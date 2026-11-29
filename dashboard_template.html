@@ -329,7 +329,15 @@ function popup(d){
 }
 function esc(x){return String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 DATA.filter(d=>d.mapped).forEach(d=>{
- const marker=L.circleMarker([d.latitude,d.longitude],{radius:7,color:colours[d.division]||colours.Unspecified,fillColor:colours[d.division]||colours.Unspecified,fillOpacity:.85,weight:1.5});
+ // MarkerClusterGroup supports L.Marker instances, not L.CircleMarker paths.
+ // Use a small coloured divIcon so borehole points render and remain clusterable.
+ const colour=colours[d.division]||colours.Unspecified;
+ const icon=L.divIcon({
+   className:"borehole-marker-icon",
+   html:`<span style="display:block;width:12px;height:12px;border-radius:50%;background:${colour};border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.65)"></span>`,
+   iconSize:[16,16],iconAnchor:[8,8]
+ });
+ const marker=L.marker([d.latitude,d.longitude],{icon});
  marker.bindPopup(popup(d));marker.bindTooltip(`${fmt(d.borehole)} · ${d.location}`);
  markers.set(d,marker);
 });
