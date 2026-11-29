@@ -25,7 +25,7 @@ def num(v):
 
 def in_fiji(lat, lon):
     return lat is not None and lon is not None and -25 <= lat <= -10 and (
-        175 <= lon <= 180 or -180 <= lon <= -175
+        175 <= lon <= 182 or -180 <= lon <= -175
     )
 
 def main():
