@@ -278,6 +278,26 @@ function addWaterStatusLayers() {
     waterOverlayControl.addOverlay(layer, "Tikina water status (NDRMO)");
   }).catch(err => console.warn("Tikina water-status layer unavailable:", err));
 
+  fetch("gis_layers/red_zone_271126.geojson").then(r => {
+    if (!r.ok) throw new Error("Red-zone layer HTTP " + r.status);
+    return r.json();
+  }).then(data => {
+    const layer = L.geoJSON(data, {
+      style: () => ({color:"#8B1E2D", weight:1.4, opacity:.95,
+        fillColor:"#D62828", fillOpacity:.38}),
+      onEachFeature: (feature, lyr) => {
+        const p = feature.properties || {};
+        const title = p.name || "Red Zone area";
+        lyr.bindPopup("<b>" + esc(title) + "</b><br>Division: " +
+          esc(p.division || "Not recorded") +
+          (p.area_km2 != null ? "<br>Area: " + esc(p.area_km2) + " km²" : ""));
+        lyr.bindTooltip(title);
+      }
+    });
+    waterStatusLayers["Red Zone Areas (27 Nov 2026)"] = layer;
+    waterOverlayControl.addOverlay(layer, "Red Zone Areas (27 Nov 2026)");
+  }).catch(err => console.warn("Red-zone layer unavailable:", err));
+
   fetch("gis_layers/community_water_status.geojson").then(r => {
     if (!r.ok) throw new Error("Community layer HTTP " + r.status);
     return r.json();
