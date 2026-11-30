@@ -7,7 +7,7 @@
 This project provides a single-administrator workflow for maintaining the MRD unreticulated borehole register and generating a read-only GIS and operational dashboard.
 
 ## Contents
-- `data/boreholes.csv` — fallback/bootstrap snapshot; the live sync replaces this file only in the temporary Actions workspace.
+- `data/boreholes.csv` — fallback/bootstrap snapshot; the live sync rebuilds it from the master workbook in the temporary Actions workspace.
 - `dashboard_template.html` — responsive map and monitoring dashboard template.
 - `generate_dashboard.py` — generates `docs/index.html` from the CSV.
 - `validate_data.py` — checks required fields, duplicate IDs and coordinate quality.
@@ -19,15 +19,15 @@ This project provides a single-administrator workflow for maintaining the MRD un
 - `scripts/sync_google_sources.py` — imports the three selected sources into the temporary runner workspace.
 
 ## Current deployment status
-The repository is private. **Public website deployment is intentionally not enabled yet** because the register includes borehole locations and coordinates. GitHub Pages sites are publicly available by default even when their source repository is private. Private Pages access control requires GitHub Enterprise Cloud. Confirm MRD data-release approval and the intended website visibility before enabling deployment.
+The repository is public. **Public website deployment is intentionally not enabled yet** because the register includes borehole locations and coordinates. GitHub Pages sites are publicly available by default even when their source repository is private. Private Pages access control requires GitHub Enterprise Cloud. Confirm MRD data-release approval and the intended website visibility before enabling deployment.
 
 After approval, configure **Settings → Pages → Source → GitHub Actions**, then enable the deployment steps in the workflow. See the official [GitHub Pages publishing documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 
 ## Update the source data
 1. Open the restricted MRD Borehole Dashboard Data folder in Google Drive.
-2. Update the selected borehole workbook (worksheet `unreticulated`), materials workbook (worksheet `All Materials`), or Resources Required Google Sheet.
+2. Update `MRD_El_Nino_Operational_Dashboard_Workbook.xlsx` (Borehole Register, Personnel Plan, Team Deployment, Equipment & Materials, Transport Requirements and Reticulation Costing), or the separate purchasing workbook (worksheet `All Materials`).
 3. Keep the source filenames, worksheet names and required column headings unchanged. The sync workflow reads the Excel workbooks directly; they do not need to be converted to Google Sheets.
-4. The workflow runs every 15 minutes. To run it manually, open **Actions → Sync MRD Dashboard from Google Drive → Run workflow**.
+4. The workflow runs every 5 minutes. To run it manually, open **Actions → Sync MRD Dashboard from Google Drive → Run workflow**.
 5. Review the run result. Validation failures stop the build and leave the currently deployed dashboard unchanged.
 
 
