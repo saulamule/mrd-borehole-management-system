@@ -8,20 +8,19 @@ The Google Drive source folder must remain restricted. The dedicated service acc
 
 ## Official Google Drive sources
 
-The scheduled sync reads these three source files from the dedicated Drive folder:
+The scheduled sync reads these two source files from the dedicated Drive folder:
 
-1. Borehole register: Copy of Unreticulated_Boreholes_Updated261126 - tikina status.xlsx, worksheet unreticulated.
+1. MRD operational master: MRD_El_Nino_Operational_Dashboard_Workbook.xlsx, worksheets Borehole Register, Personnel Plan, Team Deployment, Equipment & Materials, Transport Requirements and Reticulation Costing.
 2. Purchasing materials: Copy of Draft ONE STAND PIPE MATERIAL LIST.xlsx, worksheet All Materials.
-3. Resources Required: Copy of Resources Required Consolidated, worksheets Personnel, Total Cost Reticulation, Equipment & Materials, and Transport.
 
-The Excel workbooks are read directly from Drive and do not need conversion to Google Sheets. Do not rename the source files or worksheet tabs without updating the sync configuration.
+The two Excel workbooks are read directly from Drive. The master workbook replaces the former separate borehole register and Resources Required source. Do not rename the source files or worksheet tabs without updating the sync configuration.
 
 ## Updating source records
 
 1. Open the source file in the restricted Google Drive folder.
 2. Update the required values in the appropriate worksheet.
 3. Keep the required column headings and worksheet names intact.
-4. Allow the scheduled 15-minute sync to run, or start it manually from GitHub: **Actions → Sync MRD Dashboard from Google Drive → Run workflow**.
+4. Allow the scheduled 5-minute sync to run, or start it manually from GitHub: **Actions → Sync MRD Dashboard from Google Drive → Run workflow**.
 5. Review the workflow summary and validation results.
 
 The service account reads the source files only. It does not edit or overwrite the Google Drive workbooks.
