@@ -2,7 +2,7 @@
 
 ## Connected sources
 
-The workflow reads three items directly from the restricted Drive folder:
+The workflow reads two workbooks directly from the restricted Drive folder:
 
 1. MRD_El_Nino_Operational_Dashboard_Workbook.xlsx — Borehole Register, Personnel Plan, Team Deployment, Equipment & Materials, Transport Requirements and Reticulation Costing.
 2. Copy of Draft ONE STAND PIPE MATERIAL LIST.xlsx — worksheet All Materials.
