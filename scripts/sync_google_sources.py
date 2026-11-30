@@ -214,7 +214,7 @@ def sync_boreholes(item: dict, token: str, tikina_reference: dict | None = None)
             try:
                 ref_sheet = ref_wb["unreticulated"]
                 ref_rows = list(ref_sheet.iter_rows(values_only=True))
-                ref_headers = [re.sub(r"\\s+", " ", cell_text(v)).strip() for v in ref_rows[0]]
+                ref_headers = [re.sub(r"\s+", " ", cell_text(v)).strip() for v in ref_rows[0]]
                 ref_idx = {name: i for i, name in enumerate(ref_headers) if name}
                 if "Borehole number" not in ref_idx:
                     raise RuntimeError("Tikina reference workbook is missing 'Borehole number'.")
