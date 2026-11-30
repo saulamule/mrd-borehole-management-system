@@ -4,20 +4,19 @@
 
 The workflow reads three items directly from the restricted Drive folder:
 
-1. Copy of Unreticulated_Boreholes_Updated261126 - tikina status.xlsx — worksheet unreticulated.
+1. MRD_El_Nino_Operational_Dashboard_Workbook.xlsx — Borehole Register, Personnel Plan, Team Deployment, Equipment & Materials, Transport Requirements and Reticulation Costing.
 2. Copy of Draft ONE STAND PIPE MATERIAL LIST.xlsx — worksheet All Materials.
-3. Copy of Resources Required Consolidated — all four native Google Sheets worksheets.
 
-The two Excel workbooks are downloaded into the GitHub Actions runner's temporary workspace and parsed with openpyxl. The Google Sheets document is read through the Sheets API.
+Both Excel workbooks are downloaded into the GitHub Actions runner's temporary workspace and parsed with openpyxl. The master workbook replaces the former separate borehole register and Resources Required spreadsheet; the purchasing materials workbook remains a separate source.
 
 ## Schedule
 
-The workflow runs every 15 minutes and can also be started manually from GitHub Actions.
+The workflow runs every 5 minutes and can also be started manually from GitHub Actions.
 
 ## Data handling
 
 - Google authentication uses Workload Identity Federation; no service-account JSON key is stored.
-- The service account has Viewer access to the Drive folder.
+- The service account has Viewer access to the Drive folder. Upload the exact master workbook filename `MRD_El_Nino_Operational_Dashboard_Workbook.xlsx` into that folder and retain the purchasing workbook filename unchanged.
 - API scopes are read-only: Drive and Sheets.
 - Synced source records are written only to the ephemeral GitHub Actions workspace. The workflow does not commit the source workbooks, CSV, or JSON data files to Git.
 - Workflow logs contain aggregate counts and validation results, not source data rows.
