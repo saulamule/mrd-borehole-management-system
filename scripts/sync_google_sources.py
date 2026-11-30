@@ -173,7 +173,7 @@ def csv_value(value):
     return value
 
 
-def sync_boreholes(item: dict, token: str) -> int:
+def sync_boreholes(item: dict, token: str, tikina_reference: dict | None = None) -> int:
     workbook = download_xlsx(item, token)
     try:
         if "unreticulated" not in workbook.sheetnames:
@@ -196,38 +196,68 @@ def sync_boreholes(item: dict, token: str) -> int:
         if len(headers) != len(set(headers)):
             raise RuntimeError("Borehole source contains duplicate column headings.")
 
-        # Some updated borehole registers carry Province but omit Division.
-        # Derive the operational division from the official province grouping
-        # so existing dashboard division filters and map colours remain usable.
+        # Older Tikina register is a reference layer: merge its Division/Tikina
+        # attributes by exact borehole number while retaining all newer 27 Nov
+        # community-water and WAF-delivery fields from the current register.
         province_to_division = {
-            "ba": "Western",
-            "nadroga/navosa": "Western",
-            "ra": "Western",
-            "naitasiri": "Central",
-            "rewa": "Central",
-            "tailevu": "Central",
-            "serua": "Central",
-            "namosi": "Central",
-            "macuata": "Northern",
-            "bua": "Northern",
-            "cakaudrove": "Northern",
-            "lau": "Eastern",
-            "lomaiviti": "Eastern",
-            "kadavu": "Eastern",
-            "rotuma": "Eastern",
+            "ba": "Western", "nadroga/navosa": "Western", "ra": "Western",
+            "naitasiri": "Central", "rewa": "Central", "tailevu": "Central",
+            "serua": "Central", "namosi": "Central",
+            "macuata": "Northern", "bua": "Northern", "cakaudrove": "Northern",
+            "lau": "Eastern", "lomaiviti": "Eastern", "kadavu": "Eastern", "rotuma": "Eastern",
         }
-        division_missing = "Division" not in headers
-        if division_missing:
-            headers.append("Division")
+        reference = {}
+        if tikina_reference is not None:
+            ref_wb = download_xlsx(tikina_reference, token)
+            try:
+                ref_sheet = ref_wb["unreticulated"]
+                ref_rows = list(ref_sheet.iter_rows(values_only=True))
+                ref_headers = [re.sub(r"\\s+", " ", cell_text(v)).strip() for v in ref_rows[0]]
+                ref_idx = {name: i for i, name in enumerate(ref_headers) if name}
+                if "Borehole number" not in ref_idx:
+                    raise RuntimeError("Tikina reference workbook is missing 'Borehole number'.")
+                for ref_row in ref_rows[1:]:
+                    key = cell_text(ref_row[ref_idx["Borehole number"]]).casefold()
+                    if not key:
+                        continue
+                    reference[key] = {
+                        name: csv_value(ref_row[index])
+                        for name, index in ref_idx.items()
+                        if name in {
+                            "Division", "Tikina", "NDRMO Tikina water status (22 Nov)",
+                            "% of people in Critical or worse communities (tikina)",
+                            "Communities Critical or worse (tikina)", "Tikina note"
+                        } and index < len(ref_row) and ref_row[index] is not None
+                    }
+            finally:
+                ref_wb.close()
+
+        reference_columns = [
+            "Division", "Tikina", "NDRMO Tikina water status (22 Nov)",
+            "% of people in Critical or worse communities (tikina)",
+            "Communities Critical or worse (tikina)", "Tikina note"
+        ]
+        for name in reference_columns:
+            if name not in headers:
+                headers.append(name)
 
         records = []
+        matched_reference = 0
         for row in rows[1:]:
-            values = list(row[:len(headers)])
-            if not any(value is not None and str(value).strip() for value in values):
+            base_values = list(row[:len([h for h in headers if h not in reference_columns])])
+            if not any(value is not None and str(value).strip() for value in base_values):
                 continue
-            values.extend([""] * (len(headers) - len(values)))
-            record = {headers[i]: csv_value(values[i]) for i in range(len(headers)) if i < len(values)}
-            if division_missing:
+            base_headers = [h for h in headers if h not in reference_columns]
+            base_values.extend([""] * max(0, len(base_headers) - len(base_values)))
+            record = {base_headers[i]: csv_value(base_values[i]) for i in range(len(base_headers))}
+            key = cell_text(record.get("Borehole number")).casefold()
+            ref = reference.get(key, {})
+            if ref:
+                matched_reference += 1
+            for name in reference_columns:
+                if not record.get(name):
+                    record[name] = ref.get(name, "")
+            if not record.get("Division"):
                 province = str(record.get("Province", "")).strip().casefold()
                 record["Division"] = province_to_division.get(province, "Unspecified")
             records.append(record)
@@ -468,13 +498,18 @@ def main() -> int:
     borehole = get_item(items, BOREHOLE_FILE)
     purchasing = get_item(items, PURCHASING_FILE)
     resources = get_resources_item(items)
+    tikina_matches = [x for x in items if x.get("name", "").casefold() == "tikina_status.xlsx".casefold()]
+    if len(tikina_matches) > 1:
+        raise RuntimeError("More than one tikina_status.xlsx reference file found in the Drive folder.")
+    tikina_reference = tikina_matches[0] if tikina_matches else None
 
-    borehole_count = sync_boreholes(borehole, token)
+    borehole_count = sync_boreholes(borehole, token, tikina_reference)
     material_count, missing_prices, material_total = sync_purchasing(purchasing, token)
     resource_sheets, resource_rows = sync_resources(resources, token)
 
     result = {
         "borehole_records": borehole_count,
+        "tikina_reference_loaded": bool(tikina_reference),
         "purchasing_material_lines": material_count,
         "purchasing_lines_without_amount": missing_prices,
         "purchasing_total_fjd": material_total,
