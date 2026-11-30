@@ -188,7 +188,7 @@ def sync_boreholes(item: dict, token: str) -> int:
         while headers and not headers[-1]:
             headers.pop()
         required = {
-            "Borehole number", "Location", "Latitude", "Longitude", "Division", "Province"
+            "Borehole number", "Location", "Latitude", "Longitude", "Province"
         }
         missing = sorted(required.difference(headers))
         if missing:
@@ -196,13 +196,41 @@ def sync_boreholes(item: dict, token: str) -> int:
         if len(headers) != len(set(headers)):
             raise RuntimeError("Borehole source contains duplicate column headings.")
 
+        # Some updated borehole registers carry Province but omit Division.
+        # Derive the operational division from the official province grouping
+        # so existing dashboard division filters and map colours remain usable.
+        province_to_division = {
+            "ba": "Western",
+            "nadroga/navosa": "Western",
+            "ra": "Western",
+            "naitasiri": "Central",
+            "rewa": "Central",
+            "tailevu": "Central",
+            "serua": "Central",
+            "namosi": "Central",
+            "macuata": "Northern",
+            "bua": "Northern",
+            "cakaudrove": "Northern",
+            "lau": "Eastern",
+            "lomaiviti": "Eastern",
+            "kadavu": "Eastern",
+            "rotuma": "Eastern",
+        }
+        division_missing = "Division" not in headers
+        if division_missing:
+            headers.append("Division")
+
         records = []
         for row in rows[1:]:
             values = list(row[:len(headers)])
             if not any(value is not None and str(value).strip() for value in values):
                 continue
             values.extend([""] * (len(headers) - len(values)))
-            records.append({headers[i]: csv_value(values[i]) for i in range(len(headers))})
+            record = {headers[i]: csv_value(values[i]) for i in range(len(headers)) if i < len(values)}
+            if division_missing:
+                province = str(record.get("Province", "")).strip().casefold()
+                record["Division"] = province_to_division.get(province, "Unspecified")
+            records.append(record)
         if not records:
             raise RuntimeError("No borehole data rows were found in the source workbook.")
 
