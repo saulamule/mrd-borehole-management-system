@@ -2,7 +2,7 @@
 
 **Repository:** Public GitHub repository (website and repository content are publicly accessible)  
 **Administration:** One designated administrator  
-**Live source:** Restricted Google Drive folder containing the borehole register, materials workbook and Resources Required spreadsheet.
+**Live source:** Restricted Google Drive folder containing the MRD operational master workbook and separate purchasing materials workbook.
 
 This project provides a single-administrator workflow for maintaining the MRD unreticulated borehole register and generating a read-only GIS and operational dashboard.
 
@@ -16,12 +16,12 @@ This project provides a single-administrator workflow for maintaining the MRD un
 - `.github/workflows/deploy-dashboard.yml` — validates and builds repository data; Pages publishing is approval-gated.
 - `.github/workflows/google-drive-sync.yml` — scheduled read-only Google Drive synchronisation and approval-gated Pages deployment.
 - `GOOGLE_DRIVE_SYNC_GUIDE.md` — setup, data-protection and publication instructions.
-- `scripts/sync_google_sources.py` — imports the three selected sources into the temporary runner workspace.
+- `scripts/sync_google_sources.py` — imports the two selected workbooks into the temporary runner workspace.
 
 ## Current deployment status
 The repository is public. **Public website deployment is intentionally not enabled yet** because the register includes borehole locations and coordinates. GitHub Pages sites are publicly available by default even when their source repository is private. Private Pages access control requires GitHub Enterprise Cloud. Confirm MRD data-release approval and the intended website visibility before enabling deployment.
 
-After approval, configure **Settings → Pages → Source → GitHub Actions**, then enable the deployment steps in the workflow. See the official [GitHub Pages publishing documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+Before enabling public deployment, confirm that MRD has approved the exact dashboard fields and figures for public release. Configure **Settings → Pages → Source → GitHub Actions**. See the official [GitHub Pages publishing documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 
 ## Update the source data
 1. Open the restricted MRD Borehole Dashboard Data folder in Google Drive.
@@ -32,7 +32,7 @@ After approval, configure **Settings → Pages → Source → GitHub Actions**, 
 
 
 ## Validation notes
-The supplied register contains 93 rows. The validation script passes required-column and duplicate-ID checks, but flags missing borehole identifiers and several coordinates outside Fiji bounds or missing. These records are retained for review and are not plotted on the map. No coordinates have been guessed or automatically corrected.
+The master workbook is the source of truth for borehole and operational planning data. Validation warnings are retained for review; missing identifiers and coordinates are not guessed or automatically corrected.
 
 ## Limitations
 - GitHub Pages is static hosting, not a transactional database.
