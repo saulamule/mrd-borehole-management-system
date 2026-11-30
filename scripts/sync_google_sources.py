@@ -187,6 +187,8 @@ def sync_boreholes(item: dict, token: str, tikina_reference: dict | None = None)
         headers = [re.sub(r"\s+", " ", cell_text(value)).strip() for value in rows[0]]
         while headers and not headers[-1]:
             headers.pop()
+        # Preserve blank spacer columns without creating duplicate CSV headings.
+        headers = [name if name else f"Unused source column {i + 1}" for i, name in enumerate(headers)]
         required = {
             "Borehole number", "Location", "Latitude", "Longitude", "Province"
         }
