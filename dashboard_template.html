@@ -68,6 +68,7 @@ td,th{padding:10px;border-bottom:1px solid #e8edf2}tbody tr:hover{background:#f4
   <button type="button" class="app-tab active" data-tab="overview">Overview</button>
   <button type="button" class="app-tab" data-tab="purchasing">Purchasing</button>
   <button type="button" class="app-tab" data-tab="resources">Resources</button>
+  <button type="button" class="app-tab" data-tab="deployment">Deployment 1</button>
 </nav>
 <div id="overviewPanel" class="tab-panel">
 <section class="kpis">
@@ -183,6 +184,36 @@ td,th{padding:10px;border-bottom:1px solid #e8edf2}tbody tr:hover{background:#f4
     <b>Live data source:</b> These operational schedules are read from the MRD master workbook in Google Drive. Update the relevant worksheet in the master workbook; the dashboard synchronisation workflow refreshes the displayed figures. Blank source cells are preserved as blank.
   </div>
   <div id="resourcesTables"></div>
+</section>
+<section id="deploymentPanel" class="tab-panel" hidden>
+  <div class="purchase-heading"><div><h2>Deployment 1 – Field Operations</h2><p>Public operational summary · 15 identified sites · information transcribed from the deployment planning board</p></div></div>
+  <section class="purchase-kpis">
+    <div class="card kpi"><div class="label">Deployment sites</div><div class="value" id="dKpiSites">15</div><div class="hint">Identified locations</div></div>
+    <div class="card kpi"><div class="label">Priority deployments</div><div class="value" id="dKpiPriority">3</div><div class="hint">Scheduled 1–2 December 2026</div></div>
+    <div class="card kpi"><div class="label">Teams assigned</div><div class="value" id="dKpiTeams">3</div><div class="hint">Teams 14, 8 and 6</div></div>
+    <div class="card kpi"><div class="label">Personnel allocated</div><div class="value" id="dKpiPeople">18</div><div class="hint">Six personnel per team</div></div>
+    <div class="card kpi"><div class="label">4WD vehicles</div><div class="value" id="dKpiVehicles">5</div><div class="hint">Across Teams 8 and 6</div></div>
+  </section>
+  <div class="purchase-notice"><b>Operational data note:</b> This tab presents the deployment plan and resource allocations, not live completion reports. Site statuses remain “Not started” until updated from verified field reporting. Some province/site associations and the Kabisi province require confirmation.</div>
+  <section class="panel">
+    <h2>Priority deployment schedule</h2>
+    <div class="table-wrap"><table><thead><tr><th>Priority</th><th>Site</th><th>Province / area</th><th>Planned date</th><th>Team</th><th>Status</th></tr></thead><tbody id="deploymentPriorityRows"></tbody></table></div>
+  </section>
+  <section class="panel">
+    <h2>All identified deployment sites</h2>
+    <div class="purchase-filters"><div class="field"><label for="deploymentSearch">Search sites</label><input id="deploymentSearch" placeholder="Search settlement or province"></div><div class="field"><label for="deploymentProvince">Province / area</label><select id="deploymentProvince"><option value="">All areas</option></select></div></div>
+    <div class="small" id="deploymentSiteCount" style="margin:10px 0"></div>
+    <div class="table-wrap"><table><thead><tr><th>No.</th><th>Settlement / village</th><th>Province / area</th><th>Priority</th><th>Assigned team</th><th>Planned date</th><th>Status</th></tr></thead><tbody id="deploymentSiteRows"></tbody></table></div>
+  </section>
+  <section class="panel">
+    <h2>Team composition and logistics</h2>
+    <div class="table-wrap"><table><thead><tr><th>Team</th><th>Assigned site</th><th>Deployment date</th><th>Personnel</th><th>MRD</th><th>RFMF</th><th>WAF</th><th>4WD</th><th>Other equipment</th></tr></thead><tbody id="deploymentTeamRows"></tbody></table></div>
+  </section>
+  <section class="panel">
+    <h2>Consolidated resource requirements</h2>
+    <div class="table-wrap"><table><thead><tr><th>Resource</th><th>Team 14</th><th>Team 8</th><th>Team 6</th><th>Total</th></tr></thead><tbody id="deploymentResourceRows"></tbody></table></div>
+  </section>
+  <div class="purchase-warning"><b>Verification before operational reliance:</b> Kabisi Settlement is listed as Nadroga in the site register but the priority note says Lomaiviti. The whiteboard’s provincial totals do not fully reconcile with individual site entries. Confirm these details with the deployment coordinator. Do not use this public summary as a substitute for dispatch instructions.</div>
 </section>
 </main>
 <footer>Mineral Resources Department · Generated from approved Google Drive sources · Verify source records before operational or field use</footer>
@@ -488,21 +519,62 @@ function renderResources(){
     return "<section class=\"panel\"><h2>" + esc(sheet.title || "Resource worksheet") + "</h2><div class=\"small\" style=\"margin-bottom:9px\">" + rows.length + " source rows</div><div class=\"table-wrap\"><table>" + head + "<tbody>" + body + "</tbody></table></div></section>";
   }).join("") || "<section class=\"panel\"><h2>No resource worksheets loaded</h2><div class=\"legend\">The Google Drive synchronisation has not supplied any resource data yet.</div></section>";
 }
+const DEPLOYMENT_SITES = [
+{no:1,site:"Kabisi Settlement",area:"Nadroga / Lomaiviti – verify",priority:"P3",team:"Team 6",date:"02-Dec-2026",status:"Not started"},
+{no:2,site:"Lau Settlement",area:"Lau",priority:"",team:"",date:"",status:"Not started"},
+{no:3,site:"Vavalaagi I, Navatu",area:"Macuata",priority:"",team:"",date:"",status:"Not started"},
+{no:4,site:"Vavalaagi II, Batiri",area:"Macuata",priority:"",team:"",date:"",status:"Not started"},
+{no:5,site:"Nasovatava Village",area:"Navosa",priority:"",team:"",date:"",status:"Not started"},
+{no:6,site:"Vagadra Village",area:"Navosa",priority:"P2",team:"Team 8",date:"02-Dec-2026",status:"Not started"},
+{no:7,site:"Nadepo Settlement, Bucalevu",area:"Bua",priority:"",team:"",date:"",status:"Not started"},
+{no:8,site:"Dama Village",area:"Ra",priority:"",team:"",date:"",status:"Not started"},
+{no:9,site:"Dumasi Settlement, Taveuni",area:"Taveuni – province to confirm",priority:"",team:"",date:"",status:"Not started"},
+{no:10,site:"Kadavu Settlement, Tavua",area:"Tavua – province to confirm",priority:"",team:"",date:"",status:"Not started"},
+{no:11,site:"Vatumali Government Station",area:"Navosa",priority:"",team:"",date:"",status:"Not started"},
+{no:12,site:"Nukunuku Settlement",area:"Navosa",priority:"",team:"",date:"",status:"Not started"},
+{no:13,site:"Mabula, Cicia",area:"Lau",priority:"P1",team:"Team 14",date:"01-Dec-2026",status:"Not started"},
+{no:14,site:"Delaiwaimale Village",area:"Naitasiri",priority:"",team:"",date:"",status:"Not started"},
+{no:15,site:"Serea Village",area:"Naitasiri",priority:"",team:"",date:"",status:"Not started"}
+];
+const DEPLOYMENT_TEAMS = [
+{team:"Team 14",site:"Mabula, Cicia, Lau",date:"01-Dec-2026",people:6,mrd:2,rfmf:2,waf:2,vehicles:0,equipment:"1 tractor; 1 trailer; 1 carrier"},
+{team:"Team 8",site:"Vagadra Village, Navosa",date:"02-Dec-2026",people:6,mrd:2,rfmf:2,waf:2,vehicles:3,equipment:"None recorded"},
+{team:"Team 6",site:"Kabisi Settlement",date:"02-Dec-2026",people:6,mrd:2,rfmf:2,waf:2,vehicles:2,equipment:"None recorded"}
+];
+function renderDeployment(){
+ const priority=DEPLOYMENT_SITES.filter(x=>x.priority);
+ $("deploymentPriorityRows").innerHTML=priority.map(x=>"<tr><td>"+esc(x.priority)+"</td><td>"+esc(x.site)+"</td><td>"+esc(x.area)+"</td><td>"+esc(x.date)+"</td><td>"+esc(x.team)+"</td><td><span class='status-pill muted'>"+esc(x.status)+"</span></td></tr>").join("");
+ const areas=[...new Set(DEPLOYMENT_SITES.map(x=>x.area))].sort();
+ if($("deploymentProvince").options.length===1) areas.forEach(a=>{const o=document.createElement("option");o.value=a;o.textContent=a;$("deploymentProvince").appendChild(o)});
+ const q=$("deploymentSearch").value.toLowerCase().trim(),area=$("deploymentProvince").value;
+ const rows=DEPLOYMENT_SITES.filter(x=>(!q||(x.site+" "+x.area+" "+x.priority+" "+x.team).toLowerCase().includes(q))&&(!area||x.area===area));
+ $("deploymentSiteCount").textContent="Showing "+rows.length+" of "+DEPLOYMENT_SITES.length+" sites";
+ $("deploymentSiteRows").innerHTML=rows.map(x=>"<tr><td>"+x.no+"</td><td>"+esc(x.site)+"</td><td>"+esc(x.area)+"</td><td>"+esc(x.priority||"—")+"</td><td>"+esc(x.team||"—")+"</td><td>"+esc(x.date||"—")+"</td><td><span class='status-pill muted'>"+esc(x.status)+"</span></td></tr>").join("");
+ $("deploymentTeamRows").innerHTML=DEPLOYMENT_TEAMS.map(x=>"<tr><td>"+x.team+"</td><td>"+esc(x.site)+"</td><td>"+x.date+"</td><td>"+x.people+"</td><td>"+x.mrd+"</td><td>"+x.rfmf+"</td><td>"+x.waf+"</td><td>"+x.vehicles+"</td><td>"+esc(x.equipment)+"</td></tr>").join("");
+ const resources=[["Personnel",6,6,6],["MRD",2,2,2],["RFMF",2,2,2],["WAF",2,2,2],["4WD vehicles",0,3,2],["Tractor",1,0,0],["Trailer",1,0,0],["Carrier",1,0,0]];
+ $("deploymentResourceRows").innerHTML=resources.map(r=>"<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td><td>"+r[3]+"</td><td><b>"+(r[1]+r[2]+r[3])+"</b></td></tr>").join("");
+}
+$("deploymentSearch").addEventListener("input",renderDeployment);
+$("deploymentProvince").addEventListener("change",renderDeployment);
 function switchDashboardTab(tab){
   const isPurchase=tab==="purchasing";
   const isResources=tab==="resources";
-  $("overviewPanel").hidden=isPurchase || isResources;
+  const isDeployment=tab==="deployment";
+  $("overviewPanel").hidden=isPurchase || isResources || isDeployment;
   $("purchasingPanel").hidden=!isPurchase;
   $("resourcesPanel").hidden=!isResources;
+  $("deploymentPanel").hidden=!isDeployment;
   document.querySelectorAll(".app-tab").forEach(button=>button.classList.toggle("active",button.dataset.tab===tab));
   if(isPurchase) renderPurchasing();
   else if(isResources) renderResources();
+  else if(isDeployment) renderDeployment();
   else setTimeout(()=>map.invalidateSize(),80);
   window.scrollTo({top:0,behavior:"auto"});
 }
 document.querySelectorAll(".app-tab").forEach(button=>button.addEventListener("click",()=>switchDashboardTab(button.dataset.tab)));
 if(window.location.hash==="#purchasing") switchDashboardTab("purchasing");
 if(window.location.hash==="#resources") switchDashboardTab("resources");
+if(window.location.hash==="#deployment") switchDashboardTab("deployment");
 
 </script>
 </body></html>
