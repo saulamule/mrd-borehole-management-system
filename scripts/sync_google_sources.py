@@ -27,7 +27,7 @@ DRIVE_API = "https://www.googleapis.com/drive/v3"
 SHEETS_API = "https://sheets.googleapis.com/v4"
 SHEET_MIME = "application/vnd.google-apps.spreadsheet"
 
-BOREHOLE_FILE = "Copy of Unreticulated_Boreholes_Updated261126 - tikina status.xlsx"
+MASTER_WORKBOOK = "MRD_El_Nino_Operational_Dashboard_Workbook.xlsx"
 PURCHASING_FILE = "Copy of Draft ONE STAND PIPE MATERIAL LIST.xlsx"
 RESOURCES_FILE = "Copy of Resources Required Consolidated"
 
@@ -458,6 +458,133 @@ def read_google_sheet(file_id: str, title: str, token: str) -> dict:
     return {"title": title, "headers": headers, "rows": rows}
 
 
+
+
+def sync_master_workbook(item: dict, token: str) -> tuple[int, int, int]:
+    """Import the master MRD operational workbook without changing source values."""
+    workbook = download_xlsx(item, token)
+    try:
+        if "Borehole Register" not in workbook.sheetnames:
+            raise RuntimeError(
+                "Master workbook is missing the required 'Borehole Register' worksheet."
+            )
+        sheet = workbook["Borehole Register"]
+        rows = list(sheet.iter_rows(values_only=True))
+        header_row = 4
+        if len(rows) < header_row:
+            raise RuntimeError("Borehole Register does not contain the expected header row 4.")
+
+        def clean_header(value, index):
+            label = re.sub(r"\s+", " ", cell_text(value)).strip()
+            return label or f"Unused source column {index + 1}"
+
+        headers = [clean_header(value, i) for i, value in enumerate(rows[header_row - 1])]
+        while headers and headers[-1].startswith("Unused source column"):
+            headers.pop()
+        if len(headers) != len(set(headers)):
+            raise RuntimeError("Borehole Register contains duplicate column headings.")
+
+        required = {
+            "Borehole number", "Location", "Latitude", "Longitude", "Division", "Province"
+        }
+        missing = sorted(required.difference(headers))
+        if missing:
+            raise RuntimeError(
+                "Borehole Register is missing required columns: " + ", ".join(missing)
+            )
+
+        records = []
+        for row in rows[header_row:]:
+            values = list(row[:len(headers)])
+            values.extend([None] * max(0, len(headers) - len(values)))
+            if not any(value is not None and str(value).strip() for value in values):
+                continue
+            records.append({headers[i]: csv_value(values[i]) for i in range(len(headers))})
+
+        if not records:
+            raise RuntimeError("Borehole Register contains no operational records.")
+
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        with (DATA_DIR / "boreholes.csv").open("w", encoding="utf-8-sig", newline="") as output:
+            writer = csv.DictWriter(output, fieldnames=headers, extrasaction="ignore")
+            writer.writeheader()
+            writer.writerows(records)
+
+        # These tabs replace the former separate Resources Required workbook/sheet.
+        # Header positions follow the supplied MRD master workbook layout.
+        sheet_specs = [
+            ("Personnel Plan", 4),
+            ("Team Deployment", 4),
+            ("Equipment & Materials", 3),
+            ("Transport Requirements", 4),
+            ("Reticulation Costing", 3),
+        ]
+        resource_sheets = []
+        total_resource_rows = 0
+        for title, header_number in sheet_specs:
+            if title not in workbook.sheetnames:
+                raise RuntimeError(
+                    f"Master workbook is missing required operational worksheet: {title!r}."
+                )
+            ws = workbook[title]
+            sheet_rows = list(ws.iter_rows(values_only=True))
+            if len(sheet_rows) < header_number:
+                raise RuntimeError(f"Worksheet {title!r} does not contain header row {header_number}.")
+            header_values = list(sheet_rows[header_number - 1])
+
+            # The transport sheet groups three subcolumns beneath each division.
+            if title == "Transport Requirements" and len(sheet_rows) >= 3:
+                groups = list(sheet_rows[2])
+                merged_headers = []
+                for i, value in enumerate(header_values):
+                    label = cell_text(value)
+                    group = cell_text(groups[i]) if i < len(groups) else ""
+                    if group and label:
+                        merged_headers.append(f"{group} {label}")
+                    else:
+                        merged_headers.append(label or (group if group else f"Column {i + 1}"))
+                header_values = merged_headers
+
+            headers_out = []
+            for i, value in enumerate(header_values):
+                label = re.sub(r"\s+", " ", cell_text(value)).strip()
+                headers_out.append(label or f"Column {i + 1}")
+            # Ensure unique display headings while retaining every source column.
+            seen = {}
+            for i, label in enumerate(headers_out):
+                seen[label] = seen.get(label, 0) + 1
+                if seen[label] > 1:
+                    headers_out[i] = f"{label} ({seen[label]})"
+
+            data_rows = []
+            for row in sheet_rows[header_number:]:
+                values = list(row[:len(headers_out)])
+                values.extend([None] * max(0, len(headers_out) - len(values)))
+                if not any(value is not None and str(value).strip() for value in values):
+                    continue
+                data_rows.append([csv_value(value) for value in values])
+            resource_sheets.append({
+                "title": title,
+                "headers": headers_out,
+                "rows": data_rows,
+            })
+            total_resource_rows += len(data_rows)
+
+        payload = {
+            "source_file": item.get("name"),
+            "source_file_id": item.get("id"),
+            "synced_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+            "sheets": resource_sheets,
+        }
+        (DATA_DIR / "resources_data.json").write_text(
+            json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+            encoding="utf-8",
+        )
+        return len(records), len(resource_sheets), total_resource_rows
+    finally:
+        workbook.close()
+
+
 def sync_resources(item: dict, token: str) -> tuple[int, int]:
     if item.get("mimeType") != SHEET_MIME:
         raise RuntimeError("Resources Required source must remain a native Google Sheets spreadsheet.")
@@ -497,38 +624,32 @@ def main() -> int:
     folder_id = required_env("GOOGLE_DRIVE_FOLDER_ID")
     items = list_folder_items(folder_id, token)
 
-    borehole = get_item(items, BOREHOLE_FILE)
+    master = get_item(items, MASTER_WORKBOOK)
     purchasing = get_item(items, PURCHASING_FILE)
-    resources = get_resources_item(items)
-    tikina_matches = [x for x in items if x.get("name", "").casefold() == "tikina_status.xlsx".casefold()]
-    if len(tikina_matches) > 1:
-        raise RuntimeError("More than one tikina_status.xlsx reference file found in the Drive folder.")
-    tikina_reference = tikina_matches[0] if tikina_matches else None
 
-    borehole_count = sync_boreholes(borehole, token, tikina_reference)
+    borehole_count, resource_sheets, resource_rows = sync_master_workbook(master, token)
     material_count, missing_prices, material_total = sync_purchasing(purchasing, token)
-    resource_sheets, resource_rows = sync_resources(resources, token)
 
     result = {
+        "master_workbook": MASTER_WORKBOOK,
         "borehole_records": borehole_count,
-        "tikina_reference_loaded": bool(tikina_reference),
+        "operational_worksheets": resource_sheets,
+        "operational_data_rows": resource_rows,
         "purchasing_material_lines": material_count,
         "purchasing_lines_without_amount": missing_prices,
         "purchasing_total_fjd": material_total,
-        "resource_worksheets": resource_sheets,
-        "resource_data_rows": resource_rows,
     }
     # Keep logs to aggregate diagnostics only; never print individual source records.
-    print("MRD Google Drive source sync completed:")
+    print("MRD master workbook and purchasing source sync completed:")
     print(json.dumps(result, indent=2))
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as output:
-            output.write("# MRD Google Drive source sync\n\n")
+            output.write("# MRD master workbook synchronisation\n\n")
             output.write("| Measure | Result |\n|---|---:|\n")
             for key, value in result.items():
                 output.write(f"| {key.replace('_', ' ').title()} | {value} |\n")
-            output.write("\nSource records are staged in the ephemeral runner workspace only; no source data is committed to Git.\n")
+            output.write("\nOperational records are staged in the ephemeral runner workspace only; source workbooks are not committed to Git.\n")
     return 0
 
 
