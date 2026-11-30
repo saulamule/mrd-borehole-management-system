@@ -3,7 +3,7 @@ name: Sync MRD Dashboard from Google Drive
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
