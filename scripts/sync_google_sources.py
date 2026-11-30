@@ -106,6 +106,30 @@ def get_item(items: list[dict], name: str) -> dict:
         )
     return matches[0]
 
+def get_resources_item(items: list[dict]) -> dict:
+    # Accept the original title and renamed/corrected variants, but only
+    # native Google Sheets files. This avoids accidentally selecting an
+    # archived .xlsx copy when a converted Google Sheet is present.
+    def normalise(value: str) -> str:
+        return re.sub(r"[^a-z0-9]", "", (value or "").casefold())
+
+    key = "resourcesrequiredconsolidated"
+    matches = [
+        item for item in items
+        if item.get("mimeType") == SHEET_MIME
+        and key in normalise(item.get("name", ""))
+    ]
+    if len(matches) != 1:
+        names = [item.get("name", "") for item in matches]
+        raise RuntimeError(
+            "Expected exactly one native Google Sheets file whose name contains "
+            "'Resources Required Consolidated'; found "
+            f"{len(matches)} matching native Google Sheets files: {names}. "
+            "Convert the corrected Excel workbook to Google Sheets and ensure "
+            "only one matching native Google Sheet remains in the sync folder."
+        )
+    return matches[0]
+
 
 def download_xlsx(item: dict, token: str):
     content = google_get(
@@ -415,7 +439,7 @@ def main() -> int:
 
     borehole = get_item(items, BOREHOLE_FILE)
     purchasing = get_item(items, PURCHASING_FILE)
-    resources = get_item(items, RESOURCES_FILE)
+    resources = get_resources_item(items)
 
     borehole_count = sync_boreholes(borehole, token)
     material_count, missing_prices, material_total = sync_purchasing(purchasing, token)
