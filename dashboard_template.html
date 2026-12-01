@@ -69,6 +69,7 @@ td,th{padding:10px;border-bottom:1px solid #e8edf2}tbody tr:hover{background:#f4
   <button type="button" class="app-tab" data-tab="purchasing">Purchasing</button>
   <button type="button" class="app-tab" data-tab="resources">Resources</button>
   <button type="button" class="app-tab" data-tab="deployment">Deployment 1</button>
+  <button type="button" class="app-tab" data-tab="shipping">Shipping</button>
 </nav>
 <div id="overviewPanel" class="tab-panel">
 <section class="kpis">
@@ -214,6 +215,48 @@ td,th{padding:10px;border-bottom:1px solid #e8edf2}tbody tr:hover{background:#f4
     <div class="table-wrap"><table><thead><tr><th>Resource</th><th>Team 14</th><th>Team 8</th><th>Team 6</th><th>Total</th></tr></thead><tbody id="deploymentResourceRows"></tbody></table></div>
   </section>
   <div class="purchase-warning"><b>Verification before operational reliance:</b> Kabisi Settlement is listed as Nadroga in the site register but the priority note says Lomaiviti. The whiteboard’s provincial totals do not fully reconcile with individual site entries. Confirm these details with the deployment coordinator. Do not use this public summary as a substitute for dispatch instructions.</div>
+</section>
+<section id="shippingPanel" class="tab-panel" hidden>
+  <div class="purchase-heading"><div><h2>Maritime Shipping & Deployment Schedule</h2><p>Government Shipping Franchise Scheme · December 2026</p></div></div>
+  <section class="purchase-kpis">
+    <div class="card kpi"><div class="label">Shipping routes</div><div class="value" id="sKpiRoutes">15</div><div class="hint">Published route entries</div></div>
+    <div class="card kpi"><div class="label">Scheduled sailings</div><div class="value" id="sKpiScheduled">13</div><div class="hint">ETD and ETA supplied</div></div>
+    <div class="card kpi"><div class="label">Dates to confirm</div><div class="value" id="sKpiTbc">2</div><div class="hint">Yasawa and Beqa / Yanuca / Vatulele</div></div>
+    <div class="card kpi"><div class="label">Shipping providers</div><div class="value" id="sKpiProviders">4</div><div class="hint">As listed in the schedule</div></div>
+    <div class="card kpi"><div class="label">Latest December ETD</div><div class="value" style="font-size:20px">29 Dec</div><div class="hint">Multiple routes depart</div></div>
+  </section>
+  <div class="purchase-notice"><b>Operational use:</b> Use this schedule to plan MRD personnel and equipment movements for maritime borehole and reticulation work. Dates and ports of call are transcribed from the supplied December 2026 Government Shipping Franchise Scheme. Confirm all sailings directly with the shipping company before dispatch.</div>
+  <div class="purchase-warning"><b>Booking and cargo confirmation required:</b> The published schedule does not state passenger availability, cargo capacity, freight charges, cargo cut-off times or MRD bookings. The dashboard does not treat any of these as confirmed.</div>
+  <section class="panel purchase-filters">
+    <div class="field"><label for="shippingSearch">Search routes / islands</label><input id="shippingSearch" placeholder="Route, island, port or vessel"></div>
+    <div class="field"><label for="shippingCompany">Shipping company</label><select id="shippingCompany"><option value="">All companies</option></select></div>
+    <div class="field"><label for="shippingStatus">Schedule status</label><select id="shippingStatus"><option value="">All routes</option><option value="scheduled">Dates published</option><option value="tbc">Dates to be confirmed</option></select></div>
+    <button type="button" id="shippingReset">Reset filters</button>
+  </section>
+  <section class="panel">
+    <div class="purchase-table-heading"><h2>December 2026 shipping routes</h2><div class="small" id="shippingTableCount"></div></div>
+    <div class="table-wrap"><table class="purchase-table"><thead><tr><th>No.</th><th>Route</th><th>Ports of call / destinations</th><th>Shipping company</th><th>Vessel</th><th>ETD</th><th>ETA</th><th>Contact</th><th>Schedule status</th></tr></thead><tbody id="shippingRows"></tbody></table></div>
+  </section>
+  <section class="panel">
+    <h2>MRD deployment coordination checklist</h2>
+    <div class="table-wrap"><table class="purchase-table"><thead><tr><th>Coordination item</th><th>Required action</th><th>Tracking status</th></tr></thead><tbody>
+      <tr><td>Personnel deployment</td><td>Assign MRD team, team lead, personnel names and deployment purpose against the selected route.</td><td><span class="status-pill muted">To be completed by MRD</span></td></tr>
+      <tr><td>Passenger booking</td><td>Confirm passenger space, booking requirements and check-in arrangements with the shipping company.</td><td><span class="status-pill muted">Not confirmed in source</span></td></tr>
+      <tr><td>Equipment and cargo</td><td>Prepare an itemised cargo list with quantities, dimensions and weights; confirm freight capacity, charges and cut-off.</td><td><span class="status-pill muted">Not confirmed in source</span></td></tr>
+      <tr><td>Island-side logistics</td><td>Confirm receiving contact, local transport, accommodation and onward travel between ports and work sites.</td><td><span class="status-pill muted">To be coordinated</span></td></tr>
+      <tr><td>Operational clearance</td><td>Reconfirm sailing time, weather and operational advisories before departure; record actual departure and arrival.</td><td><span class="status-pill muted">Before dispatch</span></td></tr>
+    </tbody></table></div>
+  </section>
+  <section class="panel">
+    <h2>Shipping company contacts</h2>
+    <div class="table-wrap"><table class="purchase-table"><thead><tr><th>Company</th><th>Telephone</th></tr></thead><tbody>
+      <tr><td>Goundar Shipping Limited</td><td>330 1021</td></tr>
+      <tr><td>Brighton Holdings Fiji Limited</td><td>992 5621</td></tr>
+      <tr><td>Interlink Shipping</td><td>999 1655</td></tr>
+      <tr><td>Government Shipping Services</td><td>974 2976</td></tr>
+    </tbody></table></div>
+  </section>
+  <div class="small">Source: December 2026 Government Shipping Franchise Scheme Schedule, pages 1–2. ETD/ETA dates are shown as published; arrival dates in January 2027 are retained.</div>
 </section>
 </main>
 <footer>Mineral Resources Department · Generated from approved Google Drive sources · Verify source records before operational or field use</footer>
@@ -519,6 +562,33 @@ function renderResources(){
     return "<section class=\"panel\"><h2>" + esc(sheet.title || "Resource worksheet") + "</h2><div class=\"small\" style=\"margin-bottom:9px\">" + rows.length + " source rows</div><div class=\"table-wrap\"><table>" + head + "<tbody>" + body + "</tbody></table></div></section>";
   }).join("") || "<section class=\"panel\"><h2>No resource worksheets loaded</h2><div class=\"legend\">The Google Drive synchronisation has not supplied any resource data yet.</div></section>";
 }
+const SHIPPING_ROUTES = [
+{no:1,route:"1st Upper Southern Lau",company:"Goundar Shipping Limited",ports:"Vanuavatu, Nayau, Lakeba, Oneata, Komo, Moce and Namuka-i-Lau",vessel:"MV Lomaiviti Princess XII",etd:"03 Dec 2026",eta:"05 Dec 2026",contact:"330 1021"},
+{no:2,route:"1st Kadavu",company:"Brighton Holdings Fiji Limited",ports:"Dravuni, Buliya, Naqara, Matasawalevu, Nukuvou, Vacalea, Lavidi, Kadavu Koro, Vukavu, Soso, Dravuwalu, Muani, Levuka and Daviqele",vessel:"MV Liahona I",etd:"03 Dec 2026",eta:"05 Dec 2026",contact:"992 5621"},
+{no:3,route:"Lower Southern Lau",company:"Goundar Shipping Limited",ports:"Kabara, Fulaga, Ogea, Vatoa and Ono-i-Lau",vessel:"MV Lomaiviti Princess XII",etd:"07 Dec 2026",eta:"11 Dec 2026",contact:"330 1021"},
+{no:4,route:"1st Northern Lau",company:"Interlink Shipping",ports:"Cicia, Tuvuca, Cikobia, Vanuabalavu and Yacata",vessel:"MV Ohana",etd:"07 Dec 2026",eta:"10 Dec 2026",contact:"999 1655"},
+{no:5,route:"1st Yasayasa Moala",company:"Goundar Shipping Limited",ports:"Moala: Naroi, Keteira, Cakova and Maloku; Matuku: Lomaji and Qalikarua; Totoya: Tovu and Udu",vessel:"MV Lomaiviti Princess VII",etd:"09 Dec 2026",eta:"12 Dec 2026",contact:"330 1021"},
+{no:6,route:"1st Lomaiviti",company:"Brighton Holdings Fiji Limited",ports:"Gau: Qarani, Sawaieke, Nawaikama, Lovu and Nacavanadi; Nairai: Natauloa, Lawaki and Waitoga; Batiki: Nakasava",vessel:"MV Liahona I",etd:"10 Dec 2026",eta:"13 Dec 2026",contact:"992 5621"},
+{no:7,route:"2nd Kadavu",company:"Goundar Shipping Limited",ports:"Dravuni, Buliya, Naqara, Matasawalevu, Nukuvou, Lavidi, Kadavu Koro, Vukavu, Vacalea, Soso, Dravuwalu, Muani, Levuka and Daviqele",vessel:"MV Lomaiviti Princess XII",etd:"14 Dec 2026",eta:"17 Dec 2026",contact:"330 1021"},
+{no:8,route:"Rotuma",company:"Interlink Shipping",ports:"O’inafa",vessel:"MV Ohana",etd:"14 Dec 2026",eta:"19 Dec 2026",contact:"999 1655"},
+{no:9,route:"2nd Yasayasa Moala",company:"Brighton Holdings Fiji Limited",ports:"Moala: Naroi, Keteira, Cakova and Maloku; Matuku: Lomaji and Qalikarua; Totoya: Tovu and Udu",vessel:"MV Liahona I",etd:"17 Dec 2026",eta:"21 Dec 2026",contact:"992 5621"},
+{no:10,route:"2nd Northern Lau",company:"Goundar Shipping Limited",ports:"Cicia, Tuvuca, Cikobia, Vanuabalavu and Yacata",vessel:"MV Lomaiviti Princess VII",etd:"29 Dec 2026",eta:"01 Jan 2027",contact:"330 1021"},
+{no:11,route:"2nd Lomaiviti",company:"Interlink Shipping",ports:"Gau: Qarani, Sawaieke, Nawaikama, Lovu and Nacavanadi; Nairai: Natauloa, Lawaki and Waitoga; Batiki: Nakasava",vessel:"MV Ohana",etd:"29 Dec 2026",eta:"01 Jan 2027",contact:"999 1655"},
+{no:12,route:"North East Vanua Levu",company:"Brighton Holdings Fiji Limited",ports:"Malau, Cawaro, Nukusa, Nukudamu, Nabouono, Vunikodi, Cikobia, Naqelelevu, Rabi, Saqani, Lakeba, Tawake, Wainiika and Yasawa",vessel:"MV Liahona I",etd:"29 Dec 2026",eta:"05 Jan 2027",contact:"992 5621"},
+{no:13,route:"2nd Upper Southern Lau",company:"Goundar Shipping Limited",ports:"Vanuavatu, Nayau, Lakeba, Oneata, Komo, Moce and Namuka-i-Lau",vessel:"MV Lomaiviti Princess XII",etd:"29 Dec 2026",eta:"02 Jan 2027",contact:"330 1021"},
+{no:14,route:"Yasawa",company:"Government Shipping Services",ports:"Yalobi, Viwa, Navotua, Naisisili, Nacula, Bukama and Yasawa-i-Rara",vessel:"TBC",etd:"TBC",eta:"TBC",contact:"974 2976"},
+{no:15,route:"Beqa / Yanuca / Vatulele",company:"Government Shipping Services",ports:"Taunovo, Lomanikaya, Bouwaqa, Yanuca, Raviravi, Dakuibeqa, Naceva, Dakuni, Soliyaga and Nawaisomo",vessel:"TBC",etd:"TBC",eta:"TBC",contact:"974 2976"}
+];
+function renderShipping(){
+ const q=$("shippingSearch").value.toLowerCase().trim(), company=$("shippingCompany").value, status=$("shippingStatus").value;
+ const rows=SHIPPING_ROUTES.filter(x=>(!q||[x.route,x.ports,x.company,x.vessel].join(" ").toLowerCase().includes(q))&&(!company||x.company===company)&&(!status||(status==="tbc"&&x.etd==="TBC")||(status==="scheduled"&&x.etd!=="TBC")));
+ $("shippingTableCount").textContent="Showing "+rows.length+" of "+SHIPPING_ROUTES.length+" routes";
+ $("shippingRows").innerHTML=rows.map(x=>"<tr><td>"+x.no+"</td><td>"+esc(x.route)+"</td><td>"+esc(x.ports)+"</td><td>"+esc(x.company)+"</td><td>"+esc(x.vessel)+"</td><td>"+esc(x.etd)+"</td><td>"+esc(x.eta)+"</td><td>"+esc(x.contact)+"</td><td><span class='status-pill "+(x.etd==="TBC"?"warn":"")+"'>"+(x.etd==="TBC"?"Dates to be confirmed":"Scheduled")+"</span></td></tr>").join("")||"<tr><td colspan='9'>No matching routes.</td></tr>";
+}
+[...new Set(SHIPPING_ROUTES.map(x=>x.company))].sort().forEach(x=>{const o=document.createElement("option");o.value=x;o.textContent=x;$("shippingCompany").appendChild(o)});
+["shippingSearch","shippingCompany","shippingStatus"].forEach(id=>$ (id).addEventListener(id==="shippingSearch"?"input":"change",renderShipping));
+$("shippingReset").addEventListener("click",()=>{["shippingSearch","shippingCompany","shippingStatus"].forEach(id=>$(id).value="");renderShipping()});
+
 const DEPLOYMENT_SITES = [
 {no:1,site:"Kabisi Settlement",area:"Nadroga / Lomaiviti – verify",priority:"P3",team:"Team 6",date:"02-Dec-2026",status:"Not started"},
 {no:2,site:"Lau Settlement",area:"Lau",priority:"",team:"",date:"",status:"Not started"},
@@ -560,14 +630,17 @@ function switchDashboardTab(tab){
   const isPurchase=tab==="purchasing";
   const isResources=tab==="resources";
   const isDeployment=tab==="deployment";
-  $("overviewPanel").hidden=isPurchase || isResources || isDeployment;
+  const isShipping=tab==="shipping";
+  $("overviewPanel").hidden=isPurchase || isResources || isDeployment || isShipping;
   $("purchasingPanel").hidden=!isPurchase;
   $("resourcesPanel").hidden=!isResources;
   $("deploymentPanel").hidden=!isDeployment;
+  $("shippingPanel").hidden=!isShipping;
   document.querySelectorAll(".app-tab").forEach(button=>button.classList.toggle("active",button.dataset.tab===tab));
   if(isPurchase) renderPurchasing();
   else if(isResources) renderResources();
   else if(isDeployment) renderDeployment();
+  else if(isShipping) renderShipping();
   else setTimeout(()=>map.invalidateSize(),80);
   window.scrollTo({top:0,behavior:"auto"});
 }
@@ -575,6 +648,7 @@ document.querySelectorAll(".app-tab").forEach(button=>button.addEventListener("c
 if(window.location.hash==="#purchasing") switchDashboardTab("purchasing");
 if(window.location.hash==="#resources") switchDashboardTab("resources");
 if(window.location.hash==="#deployment") switchDashboardTab("deployment");
+if(window.location.hash==="#shipping") switchDashboardTab("shipping");
 
 </script>
 </body></html>
