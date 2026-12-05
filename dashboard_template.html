@@ -57,6 +57,29 @@ td,th{padding:10px;border-bottom:1px solid #e8edf2}tbody tr:hover{background:#f4
 .status-pill.muted{background:#f1f3f5;color:#596579}
 @media(max-width:1100px){.purchase-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.purchase-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.purchase-heading{display:block}.purchase-filters .field{min-width:100%}.app-tab{flex:1;padding:0 10px}}
+
+/* Island freshwater strategy */
+.fw-kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+.fw-focus-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fw-focus-card{background:#fbfcfd;border:1px solid var(--line);border-radius:9px;padding:13px}
+.fw-focus-card h3{font-size:13px;margin:0 0 7px;color:var(--navy)}
+.fw-focus-card p{font-size:12px;line-height:1.55;color:var(--muted);margin:0}
+.fw-chip-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.fw-chip{display:inline-block;background:#edf3f7;border:1px solid #dce4eb;border-radius:16px;padding:4px 8px;font-size:11px;color:#29465e}
+.fw-table table{min-width:1420px;white-space:normal;font-size:12px}
+.fw-table td:nth-child(2){white-space:normal;min-width:170px;max-width:220px;font-weight:bold}
+.fw-table td:nth-child(4){white-space:normal;min-width:160px;max-width:220px}
+.fw-table td:nth-child(7),.fw-table td:nth-child(8),.fw-table td:nth-child(9){white-space:normal;min-width:190px;max-width:300px}
+.fw-priority{display:inline-block;border-radius:18px;padding:4px 8px;font-size:11px;font-weight:bold;white-space:nowrap}
+.fw-p1{background:#e6f4ec;color:#17633a}
+.fw-p2{background:#fff3d8;color:#855800}
+.fw-p3{background:#e9e7fb;color:#4f46a5}
+.fw-p4{background:#eef1f4;color:#526171}
+.fw-source-note{font-size:11px;line-height:1.6;color:var(--muted);margin-top:8px}
+.fw-prov-summary table{min-width:560px}
+@media(max-width:1100px){.fw-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.fw-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.fw-focus-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -70,6 +93,7 @@ td,th{padding:10px;border-bottom:1px solid #e8edf2}tbody tr:hover{background:#f4
   <button type="button" class="app-tab" data-tab="resources">Resources</button>
   <button type="button" class="app-tab" data-tab="deployment">Deployment 1</button>
   <button type="button" class="app-tab" data-tab="shipping">Shipping</button>
+  <button type="button" class="app-tab" data-tab="freshwater">Island Freshwater</button>
 </nav>
 <div id="overviewPanel" class="tab-panel">
 <section class="kpis">
@@ -258,6 +282,72 @@ td,th{padding:10px;border-bottom:1px solid #e8edf2}tbody tr:hover{background:#f4
   </section>
   <div class="small">Source: December 2026 Government Shipping Franchise Scheme Schedule, pages 1–2. ETD/ETA dates are shown as published; arrival dates in January 2027 are retained.</div>
 </section>
+
+<section id="freshwaterPanel" class="tab-panel" hidden>
+  <div class="purchase-heading">
+    <div>
+      <h2>Island Freshwater Strategy — Lau & Lomaiviti</h2>
+      <p>Hydrogeological desktop screening · 50 island / island-group entries</p>
+    </div>
+  </div>
+  <section class="purchase-kpis fw-kpis">
+    <div class="card kpi"><div class="label">Evaluation entries</div><div class="value" id="fwKpiTotal">—</div><div class="hint">35 Lau · 15 Lomaiviti</div></div>
+    <div class="card kpi"><div class="label">P1 · Natural sources</div><div class="value" id="fwKpiP1">—</div><div class="hint">Source development & reticulation</div></div>
+    <div class="card kpi"><div class="label">P2 · Investigate</div><div class="value" id="fwKpiP2">—</div><div class="hint">Targeted assessment / hybrid</div></div>
+    <div class="card kpi"><div class="label">P3 · Desalination</div><div class="value" id="fwKpiP3">—</div><div class="hint">Feasibility & rainwater storage</div></div>
+    <div class="card kpi"><div class="label">P4 · Confirm mandate</div><div class="value" id="fwKpiP4">—</div><div class="hint">Ownership / public-service check</div></div>
+  </section>
+  <div class="purchase-notice">
+    <b>How to use this screen:</b> P1 focuses on existing natural freshwater sources and the reticulation needed to deliver water. P2 requires field investigation before selecting a supply mix. P3 prioritises desalination feasibility alongside rainwater harvesting and storage. P4 requires confirmation of public-service need and ownership before general public investment.
+  </div>
+  <div class="purchase-warning">
+    <b>Mapping limitation:</b> The source evaluation does not provide validated island centroid coordinates. This view therefore does not place assumed map pins. Add verified MRD / GIS coordinates before enabling a geographic map layer.
+  </div>
+  <section class="panel purchase-filters">
+    <div class="field"><label for="fwSearch">Search island / source / geology</label><input id="fwSearch" placeholder="Search island, source or evaluation note"></div>
+    <div class="field"><label for="fwProvince">Province</label><select id="fwProvince"><option value="">All provinces</option><option value="Lau Province">Lau Province</option><option value="Lomaiviti Province">Lomaiviti Province</option></select></div>
+    <div class="field"><label for="fwPriority">Planning priority</label><select id="fwPriority"><option value="">All priorities</option><option value="P1">P1 — Natural sources / reticulation</option><option value="P2">P2 — Investigation / hybrid</option><option value="P3">P3 — Desalination-led feasibility</option><option value="P4">P4 — Confirm public-service mandate</option></select></div>
+    <div class="field"><label for="fwPathway">Preferred source pathway</label><select id="fwPathway"><option value="">All pathways</option><option value="G">Groundwater / spring-led</option><option value="S">Surface-water / spring-led</option><option value="A">Targeted assessment / hybrid</option><option value="D">Desalination-led / storage</option><option value="P">Public-service / ownership check</option></select></div>
+    <button id="fwReset" type="button">Reset filters</button>
+  </section>
+  <section class="panel">
+    <h2>Where to focus first</h2>
+    <div class="fw-focus-grid">
+      <div class="fw-focus-card">
+        <h3>Groundwater / spring-led · P1</h3>
+        <p>Verify sustainable borehole, well or spring yield and quality, then prioritise reticulation and storage.</p>
+        <div id="fwGroundwaterFocus" class="fw-chip-list"></div>
+      </div>
+      <div class="fw-focus-card">
+        <h3>Surface-water / spring-led · P1</h3>
+        <p>Protect perennial streams, catchments and springs; prioritise reticulation. Use boreholes as supplements only where testing supports them.</p>
+        <div id="fwSurfaceFocus" class="fw-chip-list"></div>
+      </div>
+      <div class="fw-focus-card">
+        <h3>Desalination feasibility · P3</h3>
+        <p>Prioritise desalination feasibility with rainwater harvesting and storage. Shallow coastal wells should be supplementary only after salinity testing.</p>
+        <div id="fwDesalFocus" class="fw-chip-list"></div>
+      </div>
+      <div class="fw-focus-card">
+        <h3>Targeted investigation / hybrid · P2</h3>
+        <p>Confirm geology, sustainable yield, salinity and dry-season reliability before committing to groundwater reticulation or desalination.</p>
+        <div id="fwAssessmentFocus" class="fw-chip-list"></div>
+      </div>
+    </div>
+  </section>
+  <section class="panel fw-prov-summary">
+    <h2>Priority distribution by province</h2>
+    <div class="table-wrap"><table><thead><tr><th>Province</th><th>P1</th><th>P2</th><th>P3</th><th>P4</th><th>Total</th></tr></thead><tbody id="fwProvinceRows"></tbody></table></div>
+  </section>
+  <section class="panel">
+    <div class="purchase-table-heading"><h2>Island / island-group strategy register</h2><div class="small" id="fwTableCount"></div></div>
+    <div class="table-wrap fw-table">
+      <table><thead><tr><th>Priority</th><th>Island / island group</th><th>Province</th><th>Tikina / sub-group</th><th>Geological type</th><th>Inhabited status</th><th>Primary freshwater source / aquifer</th><th>Preferred source pathway</th><th>Hydrogeological finding from evaluation</th></tr></thead><tbody id="fwRows"></tbody></table>
+    </div>
+    <div class="fw-source-note">Source: Lau and Lomaiviti Islands Freshwater Evaluation, Lau Province and Lomaiviti Province worksheets; planning priorities and preferred source pathways from the reviewed Island Strategy worksheet. This is a qualitative screening, not confirmation of sustainable yield, potable water quality, community demand, desalination capacity or project cost.</div>
+  </section>
+</section>
+
 </main>
 <footer>Mineral Resources Department · Generated from approved Google Drive sources · Verify source records before operational or field use</footer>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -267,6 +357,7 @@ td,th{padding:10px;border-bottom:1px solid #e8edf2}tbody tr:hover{background:#f4
 const DATA = __DATA_JSON__;
 const PURCHASING = __PURCHASING_DATA_JSON__;
 const RESOURCES = __RESOURCES_DATA_JSON__;
+const ISLAND_FRESHWATER = __ISLAND_FRESHWATER_JSON__;
 document.getElementById("buildStamp").textContent = "Dashboard build: __BUILT_AT__ · Google Drive data sync: " + (RESOURCES.synced_at || "not yet connected");
 const colours={Central:"#2675b9",Western:"#22966f",Northern:"#d88a20",Eastern:"#8657ad",Unspecified:"#718096"};
 const $=id=>document.getElementById(id);
@@ -562,6 +653,65 @@ function renderResources(){
     return "<section class=\"panel\"><h2>" + esc(sheet.title || "Resource worksheet") + "</h2><div class=\"small\" style=\"margin-bottom:9px\">" + rows.length + " source rows</div><div class=\"table-wrap\"><table>" + head + "<tbody>" + body + "</tbody></table></div></section>";
   }).join("") || "<section class=\"panel\"><h2>No resource worksheets loaded</h2><div class=\"legend\">The Google Drive synchronisation has not supplied any resource data yet.</div></section>";
 }
+
+const FW_PRIORITY_LABELS={
+ P1:"Natural source development & reticulation",
+ P2:"Targeted investigation / hybrid supply",
+ P3:"Desalination feasibility & rainwater storage",
+ P4:"Confirm public-service need / ownership"
+};
+const FW_PATHWAY_LABELS={
+ G:"Groundwater / spring-led",
+ S:"Surface-water / spring-led",
+ A:"Targeted assessment / hybrid",
+ D:"Desalination-led / rainwater storage",
+ P:"Confirm public-service need / ownership"
+};
+function renderFreshwater(){
+ const rows=Array.isArray(ISLAND_FRESHWATER)?ISLAND_FRESHWATER:[];
+ const counts={P1:0,P2:0,P3:0,P4:0};
+ rows.forEach(r=>{if(counts[r.priority]!==undefined)counts[r.priority]++});
+ $("fwKpiTotal").textContent=rows.length;
+ $("fwKpiP1").textContent=counts.P1;
+ $("fwKpiP2").textContent=counts.P2;
+ $("fwKpiP3").textContent=counts.P3;
+ $("fwKpiP4").textContent=counts.P4;
+ const focus=(priority,code)=>rows.filter(r=>r.priority===priority&&r.pathway_code===code)
+   .map(r=>"<span class='fw-chip'>"+esc(r.island)+"</span>").join("")||"<span class='small'>No entries</span>";
+ $("fwGroundwaterFocus").innerHTML=focus("P1","G");
+ $("fwSurfaceFocus").innerHTML=focus("P1","S");
+ $("fwDesalFocus").innerHTML=focus("P3","D");
+ $("fwAssessmentFocus").innerHTML=rows.filter(r=>r.priority==="P2")
+   .map(r=>"<span class='fw-chip'>"+esc(r.island)+"</span>").join("")||"<span class='small'>No entries</span>";
+ const provinces=["Lau Province","Lomaiviti Province"];
+ $("fwProvinceRows").innerHTML=provinces.map(province=>{
+   const subset=rows.filter(r=>r.province===province);
+   const c={P1:0,P2:0,P3:0,P4:0};
+   subset.forEach(r=>{if(c[r.priority]!==undefined)c[r.priority]++});
+   return "<tr><td><b>"+esc(province)+"</b></td><td>"+c.P1+"</td><td>"+c.P2+"</td><td>"+c.P3+"</td><td>"+c.P4+"</td><td><b>"+subset.length+"</b></td></tr>";
+ }).join("");
+ const q=$("fwSearch").value.toLowerCase().trim(),province=$("fwProvince").value,priority=$("fwPriority").value,pathway=$("fwPathway").value;
+ const filtered=rows.filter(r=>(!q||[r.province,r.island,r.admin,r.geology,r.inhabited,r.source,r.evaluation,FW_PRIORITY_LABELS[r.priority],FW_PATHWAY_LABELS[r.pathway_code]].join(" ").toLowerCase().includes(q))&&(!province||r.province===province)&&(!priority||r.priority===priority)&&(!pathway||r.pathway_code===pathway));
+ $("fwTableCount").textContent="Showing "+filtered.length+" of "+rows.length+" entries";
+ $("fwRows").innerHTML=filtered.map(r=>{
+   const detail={
+     G:"Verify sustainable borehole, well or spring yield and quality, then prioritise reticulation and storage.",
+     S:"Protect perennial streams, catchments and springs; prioritise reticulation, with boreholes as supplements only where tested.",
+     A:"Assess geology, yield, salinity and dry-season reliability; compare groundwater with rainwater storage and modular desalination backup.",
+     D:"Prioritise desalination feasibility and rainwater storage; coastal wells are supplementary only after salinity testing.",
+     P:"Confirm population, ownership and public-service mandate before allocating general public capital."
+   }[r.pathway_code]||"Review the source evaluation and verify in the field.";
+   return "<tr><td><span class='fw-priority fw-"+esc(r.priority.toLowerCase())+"'>"+esc(r.priority)+"</span><div class='small'>"+esc(FW_PRIORITY_LABELS[r.priority]||"")+"</div></td>"+
+     "<td>"+esc(r.island)+"</td><td>"+esc(r.province)+"</td><td>"+esc(r.admin)+"</td><td>"+esc(r.geology)+"</td>"+
+     "<td>"+esc(r.inhabited)+"</td><td>"+esc(r.source)+"</td><td><b>"+esc(FW_PATHWAY_LABELS[r.pathway_code]||"")+"</b><div class='small'>"+esc(detail)+"</div></td><td>"+esc(r.evaluation)+"</td></tr>";
+ }).join("")||"<tr><td colspan='9'>No entries match the selected filters.</td></tr>";
+}
+["fwSearch"].forEach(id=>$(id).addEventListener("input",renderFreshwater));
+["fwProvince","fwPriority","fwPathway"].forEach(id=>$(id).addEventListener("change",renderFreshwater));
+$("fwReset").addEventListener("click",()=>{["fwSearch","fwProvince","fwPriority","fwPathway"].forEach(id=>$(id).value="");renderFreshwater()});
+renderFreshwater();
+
+
 const SHIPPING_ROUTES = [
 {no:1,route:"1st Upper Southern Lau",company:"Goundar Shipping Limited",ports:"Vanuavatu, Nayau, Lakeba, Oneata, Komo, Moce and Namuka-i-Lau",vessel:"MV Lomaiviti Princess XII",etd:"03 Dec 2026",eta:"05 Dec 2026",contact:"330 1021"},
 {no:2,route:"1st Kadavu",company:"Brighton Holdings Fiji Limited",ports:"Dravuni, Buliya, Naqara, Matasawalevu, Nukuvou, Vacalea, Lavidi, Kadavu Koro, Vukavu, Soso, Dravuwalu, Muani, Levuka and Daviqele",vessel:"MV Liahona I",etd:"03 Dec 2026",eta:"05 Dec 2026",contact:"992 5621"},
@@ -631,16 +781,19 @@ function switchDashboardTab(tab){
   const isResources=tab==="resources";
   const isDeployment=tab==="deployment";
   const isShipping=tab==="shipping";
-  $("overviewPanel").hidden=isPurchase || isResources || isDeployment || isShipping;
+  const isFreshwater=tab==="freshwater";
+  $("overviewPanel").hidden=isPurchase || isResources || isDeployment || isShipping || isFreshwater;
   $("purchasingPanel").hidden=!isPurchase;
   $("resourcesPanel").hidden=!isResources;
   $("deploymentPanel").hidden=!isDeployment;
   $("shippingPanel").hidden=!isShipping;
+  $("freshwaterPanel").hidden=!isFreshwater;
   document.querySelectorAll(".app-tab").forEach(button=>button.classList.toggle("active",button.dataset.tab===tab));
   if(isPurchase) renderPurchasing();
   else if(isResources) renderResources();
   else if(isDeployment) renderDeployment();
   else if(isShipping) renderShipping();
+  else if(isFreshwater) renderFreshwater();
   else setTimeout(()=>map.invalidateSize(),80);
   window.scrollTo({top:0,behavior:"auto"});
 }
@@ -649,6 +802,7 @@ if(window.location.hash==="#purchasing") switchDashboardTab("purchasing");
 if(window.location.hash==="#resources") switchDashboardTab("resources");
 if(window.location.hash==="#deployment") switchDashboardTab("deployment");
 if(window.location.hash==="#shipping") switchDashboardTab("shipping");
+if(window.location.hash==="#freshwater") switchDashboardTab("freshwater");
 
 </script>
 </body></html>
