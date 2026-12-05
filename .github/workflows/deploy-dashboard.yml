@@ -6,6 +6,7 @@ on:
     paths:
       - 'data/boreholes.csv'
       - 'data/purchasing_materials.json'
+      - 'data/island_freshwater_strategy.csv'
       - 'dashboard_template.html'
       - 'generate_dashboard.py'
       - 'validate_data.py'
