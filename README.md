@@ -8,6 +8,7 @@ This project provides a single-administrator workflow for maintaining the MRD un
 
 ## Contents
 - `data/boreholes.csv` — fallback/bootstrap snapshot; the live sync rebuilds it from the master workbook in the temporary Actions workspace.
+- `data/island_freshwater_strategy.csv` — reviewed Lau and Lomaiviti island freshwater screening, including priority and preferred source pathway.
 - `dashboard_template.html` — responsive map and monitoring dashboard template.
 - `generate_dashboard.py` — generates `docs/index.html` from the CSV.
 - `validate_data.py` — checks required fields, duplicate IDs and coordinate quality.
@@ -30,6 +31,15 @@ Before enabling public deployment, confirm that MRD has approved the exact dashb
 4. The workflow runs every 5 minutes. To run it manually, open **Actions → Sync MRD Dashboard from Google Drive → Run workflow**.
 5. Review the run result. Validation failures stop the build and leave the currently deployed dashboard unchanged.
 
+
+## Island freshwater strategy
+The dashboard includes an **Island Freshwater** view for 50 island and island-group entries across Lau and Lomaiviti. It separates:
+- P1: natural freshwater source development and reticulation (with groundwater/spring-led and surface-water/spring-led pathways distinguished).
+- P2: targeted hydrogeological investigation and hybrid supply assessment.
+- P3: desalination feasibility with rainwater harvesting and storage.
+- P4: confirmation of public-service need and ownership before general public investment.
+
+The source evaluation is qualitative and contains no validated island centroid coordinates. The dashboard therefore displays a searchable strategy register and priority lists but does not plot assumed island locations. Update data/island_freshwater_strategy.csv only from a reviewed MRD evaluation; validated GIS coordinates can be added separately when available.
 
 ## Validation notes
 The master workbook is the source of truth for borehole and operational planning data. Validation warnings are retained for review; missing identifiers and coordinates are not guessed or automatically corrected.
