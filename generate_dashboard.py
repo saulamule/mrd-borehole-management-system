@@ -10,6 +10,7 @@ TEMPLATE = ROOT / "dashboard_template.html"
 OUTPUT = ROOT / "docs" / "index.html"
 PURCHASING_JSON = ROOT / "data" / "purchasing_materials.json"
 RESOURCES_JSON = ROOT / "data" / "resources_data.json"
+ISLAND_STRATEGY_CSV = ROOT / "data" / "island_freshwater_strategy.csv"
 
 def text(v):
     return (v or "").strip()
@@ -81,6 +82,16 @@ def main():
     purchasing = json.loads(PURCHASING_JSON.read_text(encoding="utf-8"))
     purchasing_payload = json.dumps(purchasing, ensure_ascii=False).replace("</", "<\\/")
     resources = json.loads(RESOURCES_JSON.read_text(encoding="utf-8")) if RESOURCES_JSON.exists() else {"synced_at": None, "sheets": []}
+    with ISLAND_STRATEGY_CSV.open("r", encoding="utf-8-sig", newline="") as f:
+        island_strategy = list(csv.DictReader(f))
+    island_required = ["province", "island", "admin", "geology", "inhabited", "source", "evaluation", "priority", "pathway_code"]
+    if not island_strategy:
+        raise SystemExit("Island freshwater strategy CSV has no data rows.")
+    missing_island = [name for name in island_required if name not in island_strategy[0]]
+    if missing_island:
+        raise SystemExit("Island freshwater strategy columns missing: " + ", ".join(missing_island))
+    island_payload = json.dumps(island_strategy, ensure_ascii=False).replace("</", "<\\/")
+
     resources_payload = json.dumps(resources, ensure_ascii=False).replace("</", "<\\/")
     built = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     html = (template.replace("__DATA_JSON__", payload)
@@ -88,6 +99,7 @@ def main():
                     .replace("__MAPPED__", str(sum(r["mapped"] for r in records)))
                     .replace("__PURCHASING_DATA_JSON__", purchasing_payload)
                     .replace("__RESOURCES_DATA_JSON__", resources_payload)
+                    .replace("__ISLAND_FRESHWATER_JSON__", island_payload)
                     .replace("__BUILT_AT__", built))
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     GIS_SOURCE = ROOT / "gis_layers"
