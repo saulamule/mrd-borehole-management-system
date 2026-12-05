@@ -13,6 +13,7 @@ on:
       - 'generate_dashboard.py'
       - 'dashboard_template.html'
       - 'gis_layers/**'
+      - 'data/island_freshwater_strategy.csv'
       - '.github/workflows/google-drive-sync.yml'
 
 permissions:
@@ -78,7 +79,7 @@ jobs:
           if not scripts:
               raise SystemExit("No inline dashboard JavaScript found.")
           Path("/tmp/mrd-dashboard.js").write_text(scripts[-1], encoding="utf-8")
-          if "__RESOURCES_DATA_JSON__" in html or "__DATA_JSON__" in html:
+          if any(token in html for token in ("__RESOURCES_DATA_JSON__", "__DATA_JSON__", "__ISLAND_FRESHWATER_JSON__")):
               raise SystemExit("A dashboard data placeholder was not replaced.")
           PY
           node --check /tmp/mrd-dashboard.js
