@@ -80,6 +80,17 @@ td,th{padding:10px;border-bottom:1px solid #e8edf2}tbody tr:hover{background:#f4
 @media(max-width:1100px){.fw-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.fw-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.fw-focus-grid{grid-template-columns:1fr}}
 
+
+#freshwaterMap{height:560px;min-height:420px;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.fw-map-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:9px;font-size:11px;color:var(--muted)}
+.fw-map-legend span{display:inline-flex;align-items:center;gap:5px}
+.fw-map-dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid #fff;box-shadow:0 0 0 1px #94a3b8}
+.fw-unmapped{font-size:12px;line-height:1.6;color:#694b12;background:#fff9eb;border-left:4px solid #d69a2d;border-radius:7px;padding:10px 12px;margin-top:12px}
+.fw-popup{min-width:225px;max-width:290px;font-size:12px;line-height:1.45}
+.fw-popup-title{font-weight:700;color:#12304a;font-size:14px;margin-bottom:5px}
+.fw-popup-source{margin-top:8px}
+.fw-popup-source a{margin-right:7px}
+
 </style>
 </head>
 <body>
@@ -300,9 +311,20 @@ td,th{padding:10px;border-bottom:1px solid #e8edf2}tbody tr:hover{background:#f4
   <div class="purchase-notice">
     <b>How to use this screen:</b> P1 focuses on existing natural freshwater sources and the reticulation needed to deliver water. P2 requires field investigation before selecting a supply mix. P3 prioritises desalination feasibility alongside rainwater harvesting and storage. P4 requires confirmation of public-service need and ownership before general public investment.
   </div>
-  <div class="purchase-warning">
-    <b>Mapping limitation:</b> The source evaluation does not provide validated island centroid coordinates. This view therefore does not place assumed map pins. Add verified MRD / GIS coordinates before enabling a geographic map layer.
-  </div>
+  <section class="panel">
+    <h2>Island freshwater priorities — geographic view</h2>
+    <div id="freshwaterMap"></div>
+    <div class="fw-map-legend">
+      <span><i class="fw-map-dot" style="background:#188977"></i> P1 · Natural source / reticulation</span>
+      <span><i class="fw-map-dot" style="background:#d69a2d"></i> P2 · Investigation / hybrid</span>
+      <span><i class="fw-map-dot" style="background:#7057b8"></i> P3 · Desalination feasibility</span>
+      <span><i class="fw-map-dot" style="background:#718096"></i> P4 · Confirm mandate</span>
+      <span><i class="fw-map-dot" style="background:#12304a"></i> Existing MRD borehole (Lau register)</span>
+    </div>
+    <div id="fwMapStatus" class="small" style="margin-top:9px"></div>
+    <div id="fwUnmapped" class="fw-unmapped"></div>
+    <div class="fw-source-note">Map points are indicative island or island-group reference locations sourced from external gazetteer / mapped-feature records. They are not surveyed island centroids, land boundaries, groundwater occurrence maps or proposed borehole coordinates. Coordinate source and method are shown in each island popup. The separate MRD borehole overlay represents registered borehole sites only.</div>
+  </section>
   <section class="panel purchase-filters">
     <div class="field"><label for="fwSearch">Search island / source / geology</label><input id="fwSearch" placeholder="Search island, source or evaluation note"></div>
     <div class="field"><label for="fwProvince">Province</label><select id="fwProvince"><option value="">All provinces</option><option value="Lau Province">Lau Province</option><option value="Lomaiviti Province">Lomaiviti Province</option></select></div>
@@ -667,6 +689,85 @@ const FW_PATHWAY_LABELS={
  D:"Desalination-led / rainwater storage",
  P:"Confirm public-service need / ownership"
 };
+const FW_MAP_COLOURS={P1:"#188977",P2:"#d69a2d",P3:"#7057b8",P4:"#718096"};
+let freshwaterMap=null;
+let freshwaterIslandLayer=null;
+let freshwaterBoreholeLayer=null;
+let freshwaterMapInitialised=false;
+function freshwaterLongitude(lon){
+ const n=Number(lon);
+ return n<0?n+360:n;
+}
+function freshwaterPopup(r){
+ const links=String(r.coordinate_source||"").split(";").map(u=>u.trim()).filter(Boolean)
+   .map((u,i)=>"<a href='"+esc(u)+"' target='_blank' rel='noopener'>"+(i===0?"Coordinate source":"Second group feature")+"</a>").join(" ");
+ const fields=[
+  ["Province",r.province],["Planning priority",r.priority+" — "+(FW_PRIORITY_LABELS[r.priority]||"")],
+  ["Preferred pathway",FW_PATHWAY_LABELS[r.pathway_code]||""],["Geology",r.geology],
+  ["Inhabited status",r.inhabited],["Freshwater sources noted",r.source],
+  ["Coordinate method",r.coordinate_method],["Reference coordinates",r.latitude+", "+r.longitude],
+  ["Coordinate note",r.coordinate_note]
+ ];
+ return "<div class='fw-popup'><div class='fw-popup-title'>"+esc(r.island)+"</div>"+
+  fields.map(x=>"<div><b>"+esc(x[0])+":</b> "+esc(x[1]||"Not recorded")+"</div>").join("")+
+  (links?"<div class='fw-popup-source'>"+links+"</div>":"")+
+  "<div class='small' style='margin-top:7px'>Indicative reference point only — not a surveyed centroid or water-source location.</div></div>";
+}
+function initFreshwaterMap(){
+ if(freshwaterMap) return;
+ const el=$("freshwaterMap");
+ if(!el||!window.L) return;
+ freshwaterMap=L.map(el,{scrollWheelZoom:true,worldCopyJump:true});
+ const osm=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+  attribution:'&copy; OpenStreetMap contributors',maxZoom:19,subdomains:"abc"
+ });
+ const esri=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{
+  attribution:"Tiles &copy; Esri",maxZoom:19
+ });
+ osm.addTo(freshwaterMap);
+ freshwaterIslandLayer=L.layerGroup().addTo(freshwaterMap);
+ freshwaterBoreholeLayer=L.layerGroup().addTo(freshwaterMap);
+ const boreholes=DATA.filter(d=>d.mapped&&d.province==="Lau");
+ boreholes.forEach(d=>{
+  const marker=L.circleMarker([Number(d.latitude),freshwaterLongitude(d.longitude)],{
+   radius:5,color:"#ffffff",weight:1.5,fillColor:"#12304a",fillOpacity:.95
+  });
+  marker.bindPopup(popup(d));
+  marker.bindTooltip((d.borehole||"MRD borehole")+" · "+(d.location||""));
+  marker.addTo(freshwaterBoreholeLayer);
+ });
+ L.control.layers(
+  {"OpenStreetMap":osm,"Esri World Street Map":esri},
+  {"Island strategy priorities":freshwaterIslandLayer,"Registered MRD boreholes — Lau":freshwaterBoreholeLayer},
+  {collapsed:true,position:"topright"}
+ ).addTo(freshwaterMap);
+ freshwaterMap.setView([-18.35,180.2],5);
+}
+function updateFreshwaterMap(rows){
+ if(!freshwaterMap||!freshwaterIslandLayer) return;
+ freshwaterIslandLayer.clearLayers();
+ const located=rows.filter(r=>r.coordinate_status==="Mapped"&&r.latitude!==""&&r.longitude!==""&&Number.isFinite(Number(r.latitude))&&Number.isFinite(Number(r.longitude)));
+ const bounds=[];
+ located.forEach(r=>{
+  const lat=Number(r.latitude),lon=freshwaterLongitude(r.longitude);
+  const marker=L.circleMarker([lat,lon],{
+   radius:8,color:"#ffffff",weight:2,fillColor:FW_MAP_COLOURS[r.priority]||"#718096",fillOpacity:.96
+  });
+  marker.bindPopup(freshwaterPopup(r));
+  marker.bindTooltip(esc(r.island)+" · "+esc(r.priority));
+  marker.addTo(freshwaterIslandLayer);
+  bounds.push([lat,lon]);
+ });
+ $("fwMapStatus").textContent=located.length+" of "+rows.length+" filtered entries have mapped reference points. "+ISLAND_FRESHWATER.filter(r=>r.coordinate_status==="Mapped").length+" of "+ISLAND_FRESHWATER.length+" entries are mapped overall.";
+ const unmapped=rows.filter(r=>r.coordinate_status!=="Mapped");
+ $("fwUnmapped").innerHTML=unmapped.length
+   ? "<b>Not plotted pending coordinate / identity confirmation:</b> "+unmapped.map(r=>"<b>"+esc(r.island)+"</b> ("+esc(r.coordinate_status||"Unmapped")+"): "+esc(r.coordinate_note||"Coordinate not verified.")).join(" · ")
+   : "<b>Coordinate review:</b> all entries in the current filter have a mapped reference point.";
+ if(!freshwaterMapInitialised&&bounds.length){
+  freshwaterMap.fitBounds(L.latLngBounds(bounds).pad(.12),{maxZoom:6});
+  freshwaterMapInitialised=true;
+ }
+}
 function renderFreshwater(){
  const rows=Array.isArray(ISLAND_FRESHWATER)?ISLAND_FRESHWATER:[];
  const counts={P1:0,P2:0,P3:0,P4:0};
@@ -701,10 +802,18 @@ function renderFreshwater(){
      D:"Prioritise desalination feasibility and rainwater storage; coastal wells are supplementary only after salinity testing.",
      P:"Confirm population, ownership and public-service mandate before allocating general public capital."
    }[r.pathway_code]||"Review the source evaluation and verify in the field.";
+   const coordStatus=r.coordinate_status==="Mapped"?"Reference point mapped":(r.coordinate_status||"Unmapped");
    return "<tr><td><span class='fw-priority fw-"+esc(r.priority.toLowerCase())+"'>"+esc(r.priority)+"</span><div class='small'>"+esc(FW_PRIORITY_LABELS[r.priority]||"")+"</div></td>"+
      "<td>"+esc(r.island)+"</td><td>"+esc(r.province)+"</td><td>"+esc(r.admin)+"</td><td>"+esc(r.geology)+"</td>"+
      "<td>"+esc(r.inhabited)+"</td><td>"+esc(r.source)+"</td><td><b>"+esc(FW_PATHWAY_LABELS[r.pathway_code]||"")+"</b><div class='small'>"+esc(detail)+"</div></td><td>"+esc(r.evaluation)+"</td></tr>";
  }).join("")||"<tr><td colspan='9'>No entries match the selected filters.</td></tr>";
+ updateFreshwaterMap(filtered);
+}
+
+function getFilteredFreshwaterRows(){
+ const rows=Array.isArray(ISLAND_FRESHWATER)?ISLAND_FRESHWATER:[];
+ const q=$("fwSearch").value.toLowerCase().trim(),province=$("fwProvince").value,priority=$("fwPriority").value,pathway=$("fwPathway").value;
+ return rows.filter(r=>(!q||[r.province,r.island,r.admin,r.geology,r.inhabited,r.source,r.evaluation,FW_PRIORITY_LABELS[r.priority],FW_PATHWAY_LABELS[r.pathway_code]].join(" ").toLowerCase().includes(q))&&(!province||r.province===province)&&(!priority||r.priority===priority)&&(!pathway||r.pathway_code===pathway));
 }
 ["fwSearch"].forEach(id=>$(id).addEventListener("input",renderFreshwater));
 ["fwProvince","fwPriority","fwPathway"].forEach(id=>$(id).addEventListener("change",renderFreshwater));
@@ -793,7 +902,7 @@ function switchDashboardTab(tab){
   else if(isResources) renderResources();
   else if(isDeployment) renderDeployment();
   else if(isShipping) renderShipping();
-  else if(isFreshwater) renderFreshwater();
+  else if(isFreshwater) { renderFreshwater(); initFreshwaterMap(); setTimeout(()=>{if(freshwaterMap){freshwaterMap.invalidateSize();updateFreshwaterMap(getFilteredFreshwaterRows());}},100); }
   else setTimeout(()=>map.invalidateSize(),80);
   window.scrollTo({top:0,behavior:"auto"});
 }
