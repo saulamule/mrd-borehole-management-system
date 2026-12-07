@@ -35,8 +35,11 @@ td,th{padding:10px;border-bottom:1px solid #e8edf2}tbody tr:hover{background:#f4
 @media(max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}.layout{grid-template-columns:1fr}}
 @media(max-width:600px){.kpis{grid-template-columns:repeat(2,1fr)}.charts{grid-template-columns:1fr}#map{height:440px}.kpi .value{font-size:24px}}
 
-.app-tabs{display:flex;gap:8px;align-items:center;margin:0 0 18px;padding:8px;background:#e8eef3;border-radius:10px}
-.app-tab{background:transparent;color:#29465e;border:1px solid transparent;height:42px;padding:0 22px}
+.app-tabs{display:flex;gap:8px;align-items:center;margin:0 0 18px;padding:8px;background:#e8eef3;border-radius:10px;overflow-x:auto}
+.app-tab{background:transparent;color:#29465e;border:1px solid transparent;height:42px;padding:0 22px;white-space:nowrap;flex:0 0 auto}
+.village-deployment-table{min-width:1080px}
+.village-deployment-table td:nth-child(2){min-width:210px;white-space:normal}
+.village-deployment-table td:last-child{min-width:220px;white-space:normal}
 .app-tab.active{background:#12304a;color:#fff;box-shadow:0 2px 6px #12304a22}
 .tab-panel[hidden]{display:none!important}
 .purchase-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:4px 0 16px}
@@ -56,7 +59,7 @@ td,th{padding:10px;border-bottom:1px solid #e8edf2}tbody tr:hover{background:#f4
 .status-pill.warn{background:#fff1d6;color:#8a5a00}
 .status-pill.muted{background:#f1f3f5;color:#596579}
 @media(max-width:1100px){.purchase-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:650px){.purchase-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.purchase-heading{display:block}.purchase-filters .field{min-width:100%}.app-tab{flex:1;padding:0 10px}}
+@media(max-width:650px){.purchase-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.purchase-heading{display:block}.purchase-filters .field{min-width:100%}.app-tab{flex:0 0 auto;padding:0 10px}}
 
 /* Island freshwater strategy */
 .fw-kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -102,6 +105,7 @@ td,th{padding:10px;border-bottom:1px solid #e8edf2}tbody tr:hover{background:#f4
   <button type="button" class="app-tab active" data-tab="overview">Overview</button>
   <button type="button" class="app-tab" data-tab="purchasing">Purchasing</button>
   <button type="button" class="app-tab" data-tab="resources">Resources</button>
+  <button type="button" class="app-tab" data-tab="village-deployment">Village Deployment</button>
   <button type="button" class="app-tab" data-tab="deployment">Deployment 1</button>
   <button type="button" class="app-tab" data-tab="shipping">Shipping</button>
   <button type="button" class="app-tab" data-tab="freshwater">Island Freshwater</button>
@@ -220,6 +224,42 @@ td,th{padding:10px;border-bottom:1px solid #e8edf2}tbody tr:hover{background:#f4
     <b>Live data source:</b> These operational schedules are read from the MRD master workbook in Google Drive. Update the relevant worksheet in the master workbook; the dashboard synchronisation workflow refreshes the displayed figures. Blank source cells are preserved as blank.
   </div>
   <div id="resourcesTables"></div>
+</section>
+<section id="villageDeploymentPanel" class="tab-panel" hidden>
+  <div class="purchase-heading">
+    <div>
+      <h2>Village Deployment Tracker</h2>
+      <p>Live operational tracker · source worksheet: Village Deployment in the MRD El Niño Operational Dashboard Workbook</p>
+    </div>
+  </div>
+  <section class="purchase-kpis">
+    <div class="card kpi"><div class="label">Villages / locations</div><div class="value" id="vKpiSites">—</div><div class="hint">Records in the source tracker</div></div>
+    <div class="card kpi"><div class="label">Teams represented</div><div class="value" id="vKpiTeams">—</div><div class="hint">Distinct team numbers</div></div>
+    <div class="card kpi"><div class="label">Divisions covered</div><div class="value" id="vKpiDivisions">—</div><div class="hint">Distinct divisions in the tracker</div></div>
+    <div class="card kpi"><div class="label">Status categories</div><div class="value" id="vKpiStatuses">—</div><div class="hint">Distinct recorded statuses</div></div>
+  </section>
+  <div class="purchase-notice">
+    <b>Source data:</b> This tab reflects the Village Deployment worksheet directly. It retains the recorded village/location, team type, team number, division, status, date deployed and remarks. Blank source cells remain blank.
+  </div>
+  <section class="panel purchase-filters">
+    <div class="field"><label for="villageSearch">Search village / location</label><input id="villageSearch" placeholder="Village, team, division or remark"></div>
+    <div class="field"><label for="villageTeamType">Team type</label><select id="villageTeamType"><option value="">All team types</option></select></div>
+    <div class="field"><label for="villageDivision">Division</label><select id="villageDivision"><option value="">All divisions</option></select></div>
+    <div class="field"><label for="villageStatus">Deployment status</label><select id="villageStatus"><option value="">All statuses</option></select></div>
+    <button type="button" id="villageReset">Reset filters</button>
+  </section>
+  <section class="panel">
+    <div class="purchase-table-heading">
+      <h2>Village deployment register</h2>
+      <div class="small" id="villageDeploymentTableCount"></div>
+    </div>
+    <div class="table-wrap">
+      <table class="village-deployment-table">
+        <thead id="villageDeploymentHead"></thead>
+        <tbody id="villageDeploymentRows"></tbody>
+      </table>
+    </div>
+  </section>
 </section>
 <section id="deploymentPanel" class="tab-panel" hidden>
   <div class="purchase-heading"><div><h2>Deployment 1 – Field Operations</h2><p>Public operational summary · 15 identified sites · information transcribed from the deployment planning board</p></div></div>
@@ -379,6 +419,7 @@ td,th{padding:10px;border-bottom:1px solid #e8edf2}tbody tr:hover{background:#f4
 const DATA = __DATA_JSON__;
 const PURCHASING = __PURCHASING_DATA_JSON__;
 const RESOURCES = __RESOURCES_DATA_JSON__;
+const VILLAGE_DEPLOYMENT = RESOURCES.village_deployment || {title:"Village Deployment",headers:[],rows:[]};
 const ISLAND_FRESHWATER = __ISLAND_FRESHWATER_JSON__;
 document.getElementById("buildStamp").textContent = "Dashboard build: __BUILT_AT__ · Google Drive data sync: " + (RESOURCES.synced_at || "not yet connected");
 const colours={Central:"#2675b9",Western:"#22966f",Northern:"#d88a20",Eastern:"#8657ad",Unspecified:"#718096"};
@@ -676,6 +717,60 @@ function renderResources(){
   }).join("") || "<section class=\"panel\"><h2>No resource worksheets loaded</h2><div class=\"legend\">The Google Drive synchronisation has not supplied any resource data yet.</div></section>";
 }
 
+function renderVillageDeployment(){
+  const headers=Array.isArray(VILLAGE_DEPLOYMENT.headers)?VILLAGE_DEPLOYMENT.headers:[];
+  const rows=Array.isArray(VILLAGE_DEPLOYMENT.rows)?VILLAGE_DEPLOYMENT.rows:[];
+  const column=label=>headers.indexOf(label);
+  const value=(row,label)=>{
+    const index=column(label);
+    const cell=index>=0&&Array.isArray(row)?row[index]:"";
+    return cell===null||cell===undefined?"":String(cell).trim();
+  };
+  const distinct=label=>[...new Set(rows.map(row=>value(row,label)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  const teams=distinct("Team no.");
+  const divisions=distinct("Division");
+  const statuses=distinct("Status");
+  const teamTypes=distinct("Team type");
+  $("vKpiSites").textContent=rows.length;
+  $("vKpiTeams").textContent=teams.length;
+  $("vKpiDivisions").textContent=divisions.length;
+  $("vKpiStatuses").textContent=statuses.length;
+  const fillVillageFilter=(id,items)=>{
+    const select=$(id);
+    if(select.options.length>1)return;
+    items.forEach(item=>{
+      const option=document.createElement("option");
+      option.value=item;option.textContent=item;select.appendChild(option);
+    });
+  };
+  fillVillageFilter("villageTeamType",teamTypes);
+  fillVillageFilter("villageDivision",divisions);
+  fillVillageFilter("villageStatus",statuses);
+  const query=$("villageSearch").value.toLowerCase().trim();
+  const teamType=$("villageTeamType").value;
+  const division=$("villageDivision").value;
+  const status=$("villageStatus").value;
+  const filtered=rows.filter(row=>
+    (!query||[value(row,"Village / location"),value(row,"Team type"),value(row,"Team no."),value(row,"Division"),value(row,"Status"),value(row,"Date deployed"),value(row,"Remarks")].join(" ").toLowerCase().includes(query))&&
+    (!teamType||value(row,"Team type")===teamType)&&
+    (!division||value(row,"Division")===division)&&
+    (!status||value(row,"Status")===status)
+  );
+  $("villageDeploymentTableCount").textContent="Showing "+filtered.length+" of "+rows.length+" source records";
+  $("villageDeploymentHead").innerHTML=headers.length
+    ?"<tr>"+headers.map(label=>"<th>"+esc(label)+"</th>").join("")+"</tr>"
+    :"";
+  $("villageDeploymentRows").innerHTML=filtered.map(row=>
+    "<tr>"+headers.map((label,index)=>"<td>"+esc(Array.isArray(row)&&row[index]!==null&&row[index]!==undefined?row[index]:"")+"</td>").join("")+"</tr>"
+  ).join("")||"<tr><td colspan='"+Math.max(headers.length,1)+"'>No village deployment records match the selected filters.</td></tr>";
+}
+["villageSearch"].forEach(id=>$(id).addEventListener("input",renderVillageDeployment));
+["villageTeamType","villageDivision","villageStatus"].forEach(id=>$(id).addEventListener("change",renderVillageDeployment));
+$("villageReset").addEventListener("click",()=>{
+  ["villageSearch","villageTeamType","villageDivision","villageStatus"].forEach(id=>$(id).value="");
+  renderVillageDeployment();
+});
+
 const FW_PRIORITY_LABELS={
  P1:"Natural source development & reticulation",
  P2:"Targeted investigation / hybrid supply",
@@ -888,18 +983,21 @@ $("deploymentProvince").addEventListener("change",renderDeployment);
 function switchDashboardTab(tab){
   const isPurchase=tab==="purchasing";
   const isResources=tab==="resources";
+  const isVillageDeployment=tab==="village-deployment";
   const isDeployment=tab==="deployment";
   const isShipping=tab==="shipping";
   const isFreshwater=tab==="freshwater";
-  $("overviewPanel").hidden=isPurchase || isResources || isDeployment || isShipping || isFreshwater;
+  $("overviewPanel").hidden=isPurchase || isResources || isVillageDeployment || isDeployment || isShipping || isFreshwater;
   $("purchasingPanel").hidden=!isPurchase;
   $("resourcesPanel").hidden=!isResources;
+  $("villageDeploymentPanel").hidden=!isVillageDeployment;
   $("deploymentPanel").hidden=!isDeployment;
   $("shippingPanel").hidden=!isShipping;
   $("freshwaterPanel").hidden=!isFreshwater;
   document.querySelectorAll(".app-tab").forEach(button=>button.classList.toggle("active",button.dataset.tab===tab));
   if(isPurchase) renderPurchasing();
   else if(isResources) renderResources();
+  else if(isVillageDeployment) renderVillageDeployment();
   else if(isDeployment) renderDeployment();
   else if(isShipping) renderShipping();
   else if(isFreshwater) { renderFreshwater(); initFreshwaterMap(); setTimeout(()=>{if(freshwaterMap){freshwaterMap.invalidateSize();updateFreshwaterMap(getFilteredFreshwaterRows());}},100); }
@@ -909,6 +1007,7 @@ function switchDashboardTab(tab){
 document.querySelectorAll(".app-tab").forEach(button=>button.addEventListener("click",()=>switchDashboardTab(button.dataset.tab)));
 if(window.location.hash==="#purchasing") switchDashboardTab("purchasing");
 if(window.location.hash==="#resources") switchDashboardTab("resources");
+if(window.location.hash==="#village-deployment") switchDashboardTab("village-deployment");
 if(window.location.hash==="#deployment") switchDashboardTab("deployment");
 if(window.location.hash==="#shipping") switchDashboardTab("shipping");
 if(window.location.hash==="#freshwater") switchDashboardTab("freshwater");

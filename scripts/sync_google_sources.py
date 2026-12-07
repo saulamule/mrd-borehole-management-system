@@ -261,7 +261,6 @@ def sync_master_workbook(item: dict, token: str) -> tuple[int, int, int]:
         # These tabs replace the former separate Resources Required workbook/sheet.
         # Header positions follow the supplied MRD master workbook layout.
         sheet_specs = [
-            ("Personnel Plan", 4),
             ("Team Deployment", 4),
             ("Equipment & Materials", 3),
             ("Transport Requirements", 4),
@@ -318,17 +317,68 @@ def sync_master_workbook(item: dict, token: str) -> tuple[int, int, int]:
             })
             total_resource_rows += len(data_rows)
 
+        # Village Deployment is shown as a dedicated dashboard tab.
+        # The tracker title and instructions occupy the rows above its header.
+        village_title = "Village Deployment"
+        if village_title not in workbook.sheetnames:
+            raise RuntimeError(f"Master workbook is missing required operational worksheet: {village_title!r}.")
+        village_ws = workbook[village_title]
+        village_rows = list(village_ws.iter_rows(values_only=True))
+        village_header_number = 10
+        if len(village_rows) < village_header_number:
+            raise RuntimeError("Village Deployment does not contain the expected header row 10.")
+
+        village_header_values = list(village_rows[village_header_number - 1])
+        while village_header_values and not cell_text(village_header_values[-1]):
+            village_header_values.pop()
+        village_headers = []
+        for i, value in enumerate(village_header_values):
+            label = re.sub(r"\\s+", " ", cell_text(value)).strip()
+            village_headers.append(label or f"Column {i + 1}")
+        if len(village_headers) != len(set(village_headers)):
+            raise RuntimeError("Village Deployment contains duplicate column headings.")
+
+        required_village_headers = [
+            "No.", "Village / location", "Team type", "Team no.",
+            "Division", "Status", "Date deployed", "Remarks"
+        ]
+        missing_village = [name for name in required_village_headers if name not in village_headers]
+        if missing_village:
+            raise RuntimeError(
+                "Village Deployment is missing required columns: " + ", ".join(missing_village)
+            )
+
+        village_data_rows = []
+        for row in village_rows[village_header_number:]:
+            values = list(row[:len(village_headers)])
+            values.extend([None] * max(0, len(village_headers) - len(values)))
+            if not any(value is not None and str(value).strip() for value in values):
+                continue
+            village_data_rows.append([csv_value(value) for value in values])
+
+        if not village_data_rows:
+            raise RuntimeError("Village Deployment contains no populated deployment records.")
+
+        village_deployment = {
+            "title": village_title,
+            "source_header_row": village_header_number,
+            "headers": village_headers,
+            "rows": village_data_rows,
+        }
+        total_resource_rows += len(village_data_rows)
+
         payload = {
             "source_file": item.get("name"),
             "source_file_id": item.get("id"),
             "synced_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
             "sheets": resource_sheets,
+            "village_deployment": village_deployment,
         }
         (DATA_DIR / "resources_data.json").write_text(
             json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
             encoding="utf-8",
         )
-        return len(records), len(resource_sheets), total_resource_rows
+        return len(records), len(resource_sheets) + 1, total_resource_rows
     finally:
         workbook.close()
 

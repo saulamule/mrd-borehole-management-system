@@ -26,10 +26,11 @@ Before enabling public deployment, confirm that MRD has approved the exact dashb
 
 ## Update the source data
 1. Open the restricted MRD Borehole Dashboard Data folder in Google Drive.
-2. Update `MRD_El_Nino_Operational_Dashboard_Workbook.xlsx` (Borehole Register, Personnel Plan, Team Deployment, Equipment & Materials, Transport Requirements and Reticulation Costing), or the separate purchasing workbook (worksheet `All Materials`).
-3. Keep the source filenames, worksheet names and required column headings unchanged. The sync workflow reads the Excel workbooks directly; they do not need to be converted to Google Sheets.
-4. The workflow runs every 5 minutes. To run it manually, open **Actions → Sync MRD Dashboard from Google Drive → Run workflow**.
-5. Review the run result. Validation failures stop the build and leave the currently deployed dashboard unchanged.
+2. Update `MRD_El_Nino_Operational_Dashboard_Workbook_v2.xlsx` (Borehole Register, Team Deployment, Village Deployment, Equipment & Materials, Transport Requirements and Reticulation Costing), or the separate purchasing workbook (worksheet `All Materials`). The Personnel Plan worksheet is not imported or displayed in the dashboard.
+3. The dashboard shows Village Deployment as a separate tab. Its tracker header is read from row 10; the Personnel Plan sheet is intentionally excluded.
+4. Keep the source filenames, worksheet names and required column headings unchanged. The sync workflow reads the Excel workbooks directly; they do not need to be converted to Google Sheets.
+5. The workflow runs every 5 minutes. To run it manually, open **Actions → Sync MRD Dashboard from Google Drive → Run workflow**.
+6. Review the run result. Validation failures stop the build and leave the currently deployed dashboard unchanged.
 
 
 ## Island freshwater strategy

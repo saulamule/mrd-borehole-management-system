@@ -82,6 +82,7 @@ def main():
     purchasing = json.loads(PURCHASING_JSON.read_text(encoding="utf-8"))
     purchasing_payload = json.dumps(purchasing, ensure_ascii=False).replace("</", "<\\/")
     resources = json.loads(RESOURCES_JSON.read_text(encoding="utf-8")) if RESOURCES_JSON.exists() else {"synced_at": None, "sheets": []}
+    resources.setdefault("village_deployment", {"title": "Village Deployment", "headers": [], "rows": []})
     with ISLAND_STRATEGY_CSV.open("r", encoding="utf-8-sig", newline="") as f:
         island_strategy = list(csv.DictReader(f))
     island_required = ["province", "island", "admin", "geology", "inhabited", "source", "evaluation", "priority", "pathway_code"]
