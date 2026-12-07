@@ -24,7 +24,7 @@ from openpyxl import load_workbook
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
 DRIVE_API = "https://www.googleapis.com/drive/v3"
-MASTER_WORKBOOK = "MRD_El_Nino_Operational_Dashboard_Workbook.xlsx"
+MASTER_WORKBOOK = "MRD_El_Nino_Operational_Dashboard_Workbook_v2.xlsx"
 PURCHASING_FILE = "Copy of Draft ONE STAND PIPE MATERIAL LIST.xlsx"
 
 # Used only when the first table's section heading is merged with other title cells.
