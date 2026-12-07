@@ -333,7 +333,7 @@ def sync_master_workbook(item: dict, token: str) -> tuple[int, int, int]:
             village_header_values.pop()
         village_headers = []
         for i, value in enumerate(village_header_values):
-            label = re.sub(r"\\s+", " ", cell_text(value)).strip()
+            label = " ".join(cell_text(value).split())
             village_headers.append(label or f"Column {i + 1}")
         if len(village_headers) != len(set(village_headers)):
             raise RuntimeError("Village Deployment contains duplicate column headings.")
