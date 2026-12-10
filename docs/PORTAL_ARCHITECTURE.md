@@ -32,7 +32,8 @@ The existing source workbook remains the source of truth for its current operati
 ## 3. Target architecture
 
 ### Presentation layer
-- GitHub Pages for the public, approved information site and static application shell.
+- Separate static entry points: `portal/index.html` for public approved information and `portal/admin/index.html` for the restricted administrator workspace shell. Production hosting and domain separation remain subject to MRD release approval.
+- GitHub Pages may host only the public approved information site; the private operational interface must be hosted behind an approved access boundary and must not rely on hidden client-side navigation as its security control.
 - Responsive web UI for desktop, tablet and mobile.
 - Leaflet for map rendering and Chart.js (or an equivalent maintained chart library) for analytics.
 - Public and authenticated areas must be separated. The public site must never contain restricted operational records.
@@ -113,7 +114,7 @@ The current public dashboard and its existing publication controls must not be w
 
 ### Stage A — foundation (this branch)
 - Record architecture and security boundaries.
-- Add a non-operational portal shell without changing the current dashboard generator or production site.
+- Add separate non-operational public and administrator interface shells without changing the current dashboard generator or production site.
 - Preserve the main branch and current publication gate.
 
 ### Stage B — front-end migration
