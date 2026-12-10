@@ -236,6 +236,23 @@ create table app_private.import_batches (
   check (records_seen >= 0 and records_imported >= 0)
 );
 
+create table app_private.import_rows (
+  id uuid primary key default gen_random_uuid(),
+  import_batch_id uuid not null references app_private.import_batches(id) on delete cascade,
+  source_row_number integer not null check (source_row_number > 0),
+  source_key text,
+  raw_payload jsonb not null check (jsonb_typeof(raw_payload) = 'object'),
+  normalized_payload jsonb not null default '{}'::jsonb check (jsonb_typeof(normalized_payload) = 'object'),
+  validation_status text not null default 'pending'
+    check (validation_status in ('pending','valid','warning','rejected','imported')),
+  validation_errors jsonb not null default '[]'::jsonb check (jsonb_typeof(validation_errors) = 'array'),
+  matched_borehole_id uuid references app_private.boreholes(id),
+  imported_at timestamptz,
+  created_at timestamptz not null default now(),
+  unique (import_batch_id, source_row_number)
+);
+create index import_rows_batch_status_idx on app_private.import_rows(import_batch_id, validation_status);
+
 create table app_private.audit_events (
   id bigint generated always as identity primary key,
   actor_user_id uuid,
