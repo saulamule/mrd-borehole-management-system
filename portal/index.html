@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#102d46">
+<meta name="description" content="Approved public information and secure operational access for the MRD Borehole and Drought Response Portal.">
 <title>MRD Borehole &amp; Drought Response Portal</title>
 <style>
 :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172b3c;background:#f3f6f9;font-synthesis:none}
@@ -16,13 +17,16 @@ h1{font-size:clamp(25px,3vw,35px);margin:7px 0;color:#12304a}.lead{color:#627587
 .status{font-size:11px;background:#fff3d8;color:#815700;padding:7px 10px;border-radius:30px;font-weight:750}
 .notice{margin:22px 0;background:#fff9eb;border:1px solid #f1dfb4;border-left:4px solid #d49b31;padding:13px 15px;border-radius:8px;color:#684e1b;font-size:12px;line-height:1.55}
 .section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:28px 0 13px}.section-head h2{font-size:17px;color:#173b56;margin:0}.section-head p{font-size:12px;color:#718294;margin:0}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.module{background:white;border:1px solid #dce5ec;border-radius:12px;padding:17px;min-height:156px;box-shadow:0 2px 8px #19324a08}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.module{background:white;border:1px solid #dce5ec;border-radius:12px;padding:17px;min-height:145px;box-shadow:0 2px 8px #19324a08}
 .module .icon{width:34px;height:34px;border-radius:9px;background:#eaf2f7;color:#176b87;display:grid;place-items:center;font-size:17px}
 .module h3{font-size:14px;color:#173b56;margin:13px 0 6px}.module p{font-size:12px;color:#687b8c;line-height:1.55;margin:0}
 .module small{display:inline-block;margin-top:12px;color:#8b6a24;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em}
+.panel{margin-top:18px;background:white;border:1px solid #dce5ec;border-radius:12px;padding:20px;max-width:760px}.panel h2{font-size:17px;color:#173b56;margin:0 0 8px}.panel p{font-size:12px;color:#687b8c;line-height:1.55}
+form{display:grid;gap:12px;max-width:420px}label{display:grid;gap:6px;font-size:12px;font-weight:700;color:#40586b}input{width:100%;padding:11px 12px;border:1px solid #cbd8e1;border-radius:8px;font:inherit;font-size:14px}
+button,.button{display:inline-block;border:0;text-decoration:none;background:#123b57;color:white;border-radius:8px;padding:11px 15px;font-size:12px;font-weight:750;cursor:pointer;width:max-content}button:disabled{opacity:.6;cursor:wait}
+.message{min-height:18px;font-size:12px;color:#8a4a16}.success{color:#236b4c}.hidden{display:none!important}.release{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f8fa;border:1px solid #e1e8ee;border-radius:8px;padding:12px;font:12px ui-monospace,monospace;color:#40586b}
 .baseline{margin-top:20px;background:white;border:1px solid #dce5ec;border-radius:12px;padding:18px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
-.baseline p{font-size:12px;color:#687b8c;margin:5px 0 0}.button{display:inline-block;text-decoration:none;background:#123b57;color:white;border-radius:8px;padding:10px 14px;font-size:12px;font-weight:750}
-footer{margin-top:30px;color:#8493a0;font-size:11px}
+.baseline p{font-size:12px;color:#687b8c;margin:5px 0 0}footer{margin-top:30px;color:#8493a0;font-size:11px}
 @media(max-width:950px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.shell{grid-template-columns:1fr}aside{padding:16px}.brand-name{margin-bottom:14px}nav{display:flex;overflow:auto}nav a{white-space:nowrap}.side-note{display:none}main{padding-top:22px}.grid{grid-template-columns:1fr}}
 </style>
@@ -32,38 +36,54 @@ footer{margin-top:30px;color:#8493a0;font-size:11px}
 <aside>
   <div class="brand">Ministry of Lands &amp; Mineral Resources</div>
   <div class="brand-name">Borehole &amp; Drought Response Portal</div>
-  <nav aria-label="Portal modules">
-    <a class="active" href="#overview">Overview</a>
-    <a href="#boreholes">Boreholes</a>
-    <a href="#drought">Drought response</a>
-    <a href="#deployments">Deployments</a>
-    <a href="#resources">Resources &amp; logistics</a>
-    <a href="#gis">GIS operations</a>
-    <a href="#reports">Reports</a>
+  <nav aria-label="Portal sections">
+    <a class="active" href="#public">Public information</a>
+    <a href="#access">Administrator access</a>
+    <a href="#operations">Operations modules</a>
   </nav>
-  <div class="side-note"><strong>Foundation preview</strong><br>This interface is not connected to live operational records. No confidential information should be entered here.</div>
+  <div class="side-note"><strong>Security boundary</strong><br>Public information is served only from an approved release snapshot. Operational records require administrator authentication.</div>
 </aside>
-<main id="overview">
-  <div class="top">
-    <div><div class="eyebrow">Integrated operational platform</div><h1>MRD Borehole &amp; Drought Response Portal</h1><p class="lead">A unified workspace for groundwater assets, community water needs, field deployments, logistics and management reporting.</p></div>
-    <span class="status">Development preview · Not live</span>
-  </div>
-  <div class="notice"><strong>Important:</strong> This is a non-operational design foundation. Live data, user sign-in, editing and approvals will only be enabled after the backend, data permissions and MRD publication controls are implemented and tested.</div>
-  <div class="section-head"><div><h2>Operational modules</h2><p>Planned portal structure</p></div></div>
-  <div class="grid">
-    <section class="module" id="boreholes"><div class="icon">◉</div><h3>Borehole management</h3><p>Asset register, pump tests, flushing, repairs, reticulation, water quality and maintenance history.</p><small>Planned module</small></section>
-    <section class="module" id="drought"><div class="icon">≈</div><h3>Drought &amp; community water needs</h3><p>Community water status, priority assessments, water carting and bottled-water assistance.</p><small>Planned module</small></section>
-    <section class="module" id="deployments"><div class="icon">⌖</div><h3>Field deployments</h3><p>Team assignments, agency coordination, site progress, work schedules and field updates.</p><small>Planned module</small></section>
-    <section class="module" id="resources"><div class="icon">▤</div><h3>Resources &amp; logistics</h3><p>Personnel, vehicles, vessels, fuel, equipment, materials, dispatch and stock movements.</p><small>Planned module</small></section>
-    <section class="module" id="gis"><div class="icon">⌘</div><h3>GIS operations</h3><p>Role-controlled map layers for boreholes, communities, water status and deployment progress.</p><small>Planned module</small></section>
-    <section class="module" id="reports"><div class="icon">▥</div><h3>Reports &amp; situation updates</h3><p>Daily and weekly reporting, divisional summaries, management indicators and exports.</p><small>Planned module</small></section>
-  </div>
+<main>
+  <header class="top" id="public">
+    <div><div class="eyebrow">Ministry operational platform</div><h1>MRD Borehole &amp; Drought Response Portal</h1><p class="lead">Public programme information and a secure workspace for groundwater assets, community water needs, deployments, logistics and reporting.</p></div>
+    <span class="status" id="connection-status">Backend not configured</span>
+  </header>
+  <div class="notice"><strong>Development environment:</strong> The interface is not yet connected to a live MRD Supabase project. Do not enter operational records or use this preview for deployment decisions.</div>
+  <section class="panel">
+    <h2>Approved public information</h2>
+    <p>This section can display only the latest public-release snapshot approved by an authorised administrator. Restricted coordinates, staff movements and internal operational notes are not exposed here.</p>
+    <div id="public-release" class="release" aria-live="polite">No public information has been loaded.</div>
+  </section>
+  <section class="panel" id="access">
+    <h2>MRD administrator sign-in</h2>
+    <p>Access is restricted to the single designated administrator. There is no public registration function.</p>
+    <form id="login-form">
+      <label>Email address<input id="email" name="email" type="email" autocomplete="username" required></label>
+      <label>Password<input id="password" name="password" type="password" autocomplete="current-password" required></label>
+      <button id="login-button" type="submit">Sign in securely</button>
+    </form>
+    <div id="auth-message" class="message" role="status" aria-live="polite"></div>
+    <button id="logout-button" class="hidden" type="button">Sign out</button>
+  </section>
+  <section id="operations" class="hidden">
+    <div class="section-head"><div><h2>Private operational workspace</h2><p>Visible only after the backend confirms the active administrator role.</p></div></div>
+    <div class="grid">
+      <section class="module"><div class="icon">◉</div><h3>Borehole management</h3><p>Asset register, pump tests, flushing, repairs, reticulation, water quality and maintenance history.</p><small>Module scaffold</small></section>
+      <section class="module"><div class="icon">≈</div><h3>Drought &amp; community water needs</h3><p>Community water status, priority assessments, water carting and bottled-water assistance.</p><small>Module scaffold</small></section>
+      <section class="module"><div class="icon">⌖</div><h3>Field deployments</h3><p>Team assignments, agency coordination, site progress, work schedules and field updates.</p><small>Module scaffold</small></section>
+      <section class="module"><div class="icon">▤</div><h3>Resources &amp; logistics</h3><p>Personnel, vehicles, vessels, fuel, equipment, materials, dispatch and stock movements.</p><small>Module scaffold</small></section>
+      <section class="module"><div class="icon">⌘</div><h3>GIS operations</h3><p>Restricted operational map layers for boreholes, communities, water status and deployment progress.</p><small>Module scaffold</small></section>
+      <section class="module"><div class="icon">▥</div><h3>Reports &amp; situation updates</h3><p>Daily and weekly reporting, divisional summaries, management indicators and exports.</p><small>Module scaffold</small></section>
+    </div>
+    <div class="notice">Administrator identity has been verified. Operational data entry and editing are not enabled in this interface build.</div>
+  </section>
   <section class="baseline">
-    <div><strong style="font-size:13px;color:#173b56">Existing borehole dashboard</strong><p>The current generated dashboard remains the baseline while the integrated portal is developed.</p></div>
+    <div><strong style="font-size:13px;color:#173b56">Existing borehole dashboard</strong><p>The current generated dashboard remains the operational reference while the new portal is developed.</p></div>
     <a class="button" href="../docs/index.html">Open current dashboard</a>
   </section>
-  <footer>Ministry of Lands &amp; Mineral Resources · Fiji · Portal foundation preview</footer>
+  <footer>Ministry of Lands &amp; Mineral Resources · Fiji · Portal development preview</footer>
 </main>
 </div>
+<script type="module" src="./app.js"></script>
 </body>
 </html>
