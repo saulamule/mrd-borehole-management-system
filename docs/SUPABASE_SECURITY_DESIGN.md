@@ -19,7 +19,7 @@ Before creating a production project, MRD must approve:
 4. Contractual terms, DPA, subprocessors and any required government security review.
 5. Backup retention, recovery point objective (RPO), recovery time objective (RTO), and data deletion/retention requirements.
 
-Do not assume a Fiji-specific AWS region exists or choose one solely on latency. Compare the currently offered Asia-Pacific regions against MRD's written residency and procurement requirements at project creation.
+Supabase currently lists these Asia-Pacific AWS regions: Mumbai (ap-south-1), Singapore (ap-southeast-1), Tokyo (ap-northeast-1), Seoul (ap-northeast-2) and Sydney (ap-southeast-2). Sydney and Singapore are sensible candidates for a Fiji-based latency and service review, but neither is pre-approved. Compare available regions against MRD's written residency, procurement and cross-border processing requirements before selecting one. Do not choose solely on latency.
 
 ## Split-publication controls
 
