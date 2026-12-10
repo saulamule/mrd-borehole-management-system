@@ -1,0 +1,16 @@
+project_id = "mrd-borehole-drought-response"
+
+[api]
+enabled = true
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+major_version = 17
+
+[functions.public-release]
+verify_jwt = false
+
+[functions.admin-check]
+verify_jwt = true
