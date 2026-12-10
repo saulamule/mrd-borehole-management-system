@@ -1,6 +1,6 @@
 begin;
 
-select plan(15);
+select plan(16);
 
 select has_schema('app_private', 'Private operational schema exists');
 select has_table('app_private', 'profiles', 'Profiles table exists');
