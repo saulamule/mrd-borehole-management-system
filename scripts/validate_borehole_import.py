@@ -171,7 +171,7 @@ def main() -> int:
         "source_modified": False,
         "database_imported": False,
     }, indent=2))
-    return 1 if rejected else 0
+    return 1 if (rejected or review) else 0
 
 
 if __name__ == "__main__":
