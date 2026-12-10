@@ -19,10 +19,11 @@ This directory contains the initial database security boundary for the MRD Boreh
 2. Select **Oceania (Sydney) — `ap-southeast-2`** when creating the project. Supabase project regions cannot be changed in place; a later move requires a new project and migration.
 3. Review the DPA, subprocessors, support/logging and global CDN processing, and agree retention and recovery requirements.
 4. Install the Supabase CLI and link the approved project.
-5. Review the migration with MRD ICT/security and database administration.
-6. Apply with `supabase db push` only after written approval.
-7. Create the first Auth user in the Supabase Dashboard, then insert that user's UUID into `app_private.profiles` with the administrator role using a controlled, audited procedure.
-8. Test anonymous access, authenticated non-admin access, administrator functions, backup and restore before loading any operational records.
+5. Set the Edge Function secret `PORTAL_ALLOWED_ORIGINS` to a comma-separated exact allowlist of the approved public-site and private-portal HTTPS origins. Include local development origins only in a non-production project.
+6. Review the migration with MRD ICT/security and database administration.
+7. Apply with `supabase db push` only after written approval.
+8. Create the first Auth user in the Supabase Dashboard, then insert that user's UUID into `app_private.profiles` with the administrator role using a controlled, audited procedure.
+9. Test anonymous access, authenticated non-admin access, administrator functions, backup and restore before loading any operational records.
 
 ## Security model
 
