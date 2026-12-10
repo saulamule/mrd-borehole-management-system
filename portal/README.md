@@ -19,8 +19,8 @@ The portal now has separate public and administrator-facing areas.
 2. Configure Authentication to allow only the designated administrator account; disable public sign-ups.
 3. Copy the project URL and publishable key into `supabase-config.js`.
 4. Deploy the reviewed database migration and Edge Functions.
-5. Configure approved Auth redirect URLs and restrict function CORS to the final public/private site origins.
-6. Enable MFA and verify the administrator account and public release endpoint.
+5. Set the Edge Function secret `PORTAL_ALLOWED_ORIGINS` to a comma-separated exact allowlist of the approved public-site and private-portal HTTPS origins. Include local development origins only in a non-production project.
+6. Configure approved Auth redirect URLs, enable MFA and verify the administrator account and public release endpoint.
 
 Only the Supabase URL and publishable key belong in this browser configuration. Never put a secret key or `service_role` key in this directory, GitHub Pages, or browser code.
 
