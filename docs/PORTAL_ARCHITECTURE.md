@@ -3,7 +3,7 @@
 
 **Repository:** `saulamule/mrd-borehole-management-system`  
 **Working branch:** `feature/integrated-portal-foundation`  
-**Status:** Architecture and UI foundation only. No live operational database has been connected.
+**Confirmed decision (10 December 2026):** Supabase PostgreSQL/Auth/Edge Functions for the backend; split public information website and private operational portal; initial access restricted to one designated MRD administrator.\n\n**Status:** Security schema and endpoint scaffolds committed for review. No live Supabase project has been provisioned and no migration has been applied.
 
 ## 1. Objectives
 
