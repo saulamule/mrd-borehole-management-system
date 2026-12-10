@@ -4,22 +4,25 @@ This directory contains the initial database security boundary for the MRD Boreh
 
 ## Important status
 
+- **Target project region selected: Oceania (Sydney), AWS `ap-southeast-2`.**
+- This is a region decision only. It does not provision a Supabase project or constitute a substitute for MRD's formal cloud-hosting, data-classification and cross-border processing approvals.
 - This migration is committed as source code only. It has **not** been applied to a Supabase project.
-- No Supabase project, organisation, region, billing plan or credentials have been provisioned.
-- Do not place production data into a project until MRD approves cloud hosting, data classification, region, retention and access arrangements.
+- No Supabase project, organisation, billing plan or credentials have been provisioned.
+- Do not place production data into a project until MRD approves cloud hosting, data classification, overseas processing, retention and access arrangements.
 - All operational tables live in the non-exposed `app_private` schema. Browser roles receive no table grants.
 - Server-side functions must authenticate users and enforce the profile role before performing privileged actions.
 - Public pages can retrieve only the latest separately approved payload through `public.get_current_public_release()`.
 
 ## Apply later
 
-1. Create an MRD-owned Supabase organisation/project after the data-residency assessment.
-2. Select the AWS region only after MRD confirms the acceptable processing location and transfer conditions. Supabase hosts the primary database, Auth and Storage in the selected region, but certain platform metadata, logs, support and CDN processing can occur elsewhere.
-3. Install the Supabase CLI and link the approved project.
-4. Review the migration with MRD ICT/security and database administration.
-5. Apply with `supabase db push` only after written approval.
-6. Create the first Auth user in the Supabase Dashboard, then insert that user's UUID into `app_private.profiles` with the administrator role using a controlled, audited procedure.
-7. Test anonymous access, authenticated non-admin access, administrator functions, backup and restore before loading any operational records.
+1. Create an MRD-owned Supabase organisation/project after the remaining data-residency and security approvals.
+2. Select **Oceania (Sydney) — `ap-southeast-2`** when creating the project. Supabase project regions cannot be changed in place; a later move requires a new project and migration.
+3. Review the DPA, subprocessors, support/logging and global CDN processing, and agree retention and recovery requirements.
+4. Install the Supabase CLI and link the approved project.
+5. Review the migration with MRD ICT/security and database administration.
+6. Apply with `supabase db push` only after written approval.
+7. Create the first Auth user in the Supabase Dashboard, then insert that user's UUID into `app_private.profiles` with the administrator role using a controlled, audited procedure.
+8. Test anonymous access, authenticated non-admin access, administrator functions, backup and restore before loading any operational records.
 
 ## Security model
 
