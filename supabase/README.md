@@ -36,7 +36,7 @@ This directory contains the initial database security boundary for the MRD Boreh
 
 ## Data integration
 
-The existing Google Drive sync remains read-only and unchanged. Before importing, map source workbook columns to stable identifiers, define field ownership and conflict rules, retain import batch lineage, and test idempotency. Do not overwrite newer field updates with a stale workbook refresh.
+The existing Google Drive sync remains read-only and unchanged. The private `import_rows` staging table preserves each source row as raw JSON alongside validation results before any operational table is changed. Run `python scripts/validate_borehole_import.py data/boreholes.csv --report borehole_import_validation.csv` as the first pre-import check. The validator is read-only: it does not repair coordinates or import records, and it blocks readiness when a row has errors or unresolved source-field mapping warnings. Review the report, map source workbook columns to stable identifiers, define field ownership and conflict rules, retain import batch lineage, and test idempotency. Do not overwrite newer field updates with a stale workbook refresh.
 
 ## Backups
 
