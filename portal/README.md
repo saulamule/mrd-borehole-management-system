@@ -1,11 +1,32 @@
-# Portal UI foundation
+# Portal application foundation
 
-This directory is the starting point for the integrated **MRD Borehole & Drought Response Portal**.
+The portal now has separate public and administrator-facing areas.
 
-- `index.html` is a static UI shell/prototype only.
-- It does not connect to operational data or provide authentication.
-- Do not use it for operational decisions or enter sensitive information.
-- The current generated dashboard under `docs/index.html` remains the existing reference output.
-- The portal shell is intentionally not configured as the production Pages entry point in this foundation stage.
+## Public area
+- Calls the `public-release` Edge Function.
+- Displays only the latest approved public snapshot.
+- Renders the JSON payload as text, never as HTML.
 
-See [the implementation architecture](../docs/PORTAL_ARCHITECTURE.md) for the target design, security boundaries and delivery sequence.
+## Administrator area
+- Uses Supabase Auth password sign-in.
+- Calls the `admin-check` Edge Function after sign-in and on restored sessions.
+- Shows the operational workspace shell only when the backend confirms the active administrator role.
+- No public registration or direct browser access to operational tables is implemented.
+
+## Configure after project approval
+
+1. Create the MRD-owned Supabase project in **Oceania (Sydney), AWS `ap-southeast-2`**.
+2. Configure Authentication to allow only the designated administrator account; disable public sign-ups.
+3. Copy the project URL and publishable key into `supabase-config.js`.
+4. Deploy the reviewed database migration and Edge Functions.
+5. Configure approved Auth redirect URLs and restrict function CORS to the final public/private site origins.
+6. Enable MFA and verify the administrator account and public release endpoint.
+
+Only the Supabase URL and publishable key belong in this browser configuration. Never put a secret key or `service_role` key in this directory, GitHub Pages, or browser code.
+
+## Current limitations
+
+- No live project is configured.
+- No operational CRUD, map data, deployment editing, resource allocation or file upload is connected.
+- The private modules are navigation/UI scaffolds, not operational forms.
+- This directory is not the production GitHub Pages entry point.
