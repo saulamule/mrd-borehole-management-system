@@ -74,7 +74,6 @@ if (!configured) {
 
   supabase.auth.onAuthStateChange((event, session) => {
     if (event === "SIGNED_OUT" || !session) showAdministratorWorkspace(false);
-    if (event === "SIGNED_IN" && session) queueMicrotask(() => verifyAdministrator());
   });
 
   loginForm.addEventListener("submit", async (event) => {
