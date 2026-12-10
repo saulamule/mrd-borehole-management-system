@@ -47,7 +47,7 @@ The public site reads only an explicitly approved JSON snapshot. It must not que
 - Never expose `service_role` or secret keys in HTML, JavaScript bundles, GitHub Pages, repository files, client logs or screenshots.
 - Use a publishable/anon key only for public-safe functions and Auth; it is not an authorisation substitute.
 - Add MFA for administrators, secure session handling, audit logging, rate limits and monitored alerts before production.
-- Restrict CORS to approved website origins before go-live; the permissive origin in the initial function scaffolds is for local integration testing only.
+- Edge Functions enforce an exact origin allowlist from the `PORTAL_ALLOWED_ORIGINS` secret. Set this to the approved public/private portal origins before deployment; do not use wildcard origins in production.
 - Test anonymous, signed-in non-admin and administrator access separately.
 - Back up Storage objects separately from database backups and perform restore drills.
 
