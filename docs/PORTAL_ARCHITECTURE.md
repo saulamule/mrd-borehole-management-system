@@ -3,7 +3,9 @@
 
 **Repository:** `saulamule/mrd-borehole-management-system`  
 **Working branch:** `feature/integrated-portal-foundation`  
-**Confirmed decision (10 December 2026):** Supabase PostgreSQL/Auth/Edge Functions for the backend; split public information website and private operational portal; initial access restricted to one designated MRD administrator.\n\n**Status:** Security schema and endpoint scaffolds committed for review. No live Supabase project has been provisioned and no migration has been applied.
+**Confirmed decision (10 December 2026):** Supabase PostgreSQL/Auth/Edge Functions for the backend; split public information website and private operational portal; initial access restricted to one designated MRD administrator. **Target Supabase region selected: Oceania (Sydney), AWS `ap-southeast-2`.**
+
+**Status:** Security schema and endpoint scaffolds committed for review. The target region is recorded, but no live Supabase project has been provisioned and no migration has been applied. Formal MRD cloud/data approval and cross-border processing review remain pre-production gates.
 
 ## 1. Objectives
 
@@ -38,6 +40,7 @@ The existing source workbook remains the source of truth for its current operati
 ### Application and identity layer
 - Supabase Auth for authenticated user identity.
 - Supabase Postgres as the operational system of record for new transactional records.
+- Supabase project target region: **Oceania (Sydney), AWS `ap-southeast-2`**.
 - Supabase Row Level Security (RLS) on every exposed table, with explicit policies and tests.
 - Supabase Edge Functions or a trusted server-side service for privileged integration, validation and scheduled ingestion.
 - Keep privileged keys and Google credentials server-side only. Never put a service-role/secret key in browser code, static files, Git history or public Actions logs.
@@ -119,7 +122,7 @@ The current public dashboard and its existing publication controls must not be w
 - Add responsive navigation, filters, status views and accessible forms.
 
 ### Stage C — database and authentication
-- Provision Supabase only after project ownership, region, administrator access and data classification are confirmed.
+- Provision the MRD-owned Supabase project in Sydney (`ap-southeast-2`) only after the remaining cloud-hosting, data-classification and cross-border processing approvals are recorded.
 - Apply version-controlled SQL migrations, RLS policies and database tests.
 - Implement sign-in and role-aware routes.
 
@@ -133,13 +136,13 @@ The current public dashboard and its existing publication controls must not be w
 - Complete MRD review and approval.
 - Publish only the approved public site; keep restricted functions behind authenticated backend services.
 
-## 9. Key design decisions still requiring confirmation
+## 9. Remaining approvals and design decisions
 
-- Supabase project/organisation ownership and preferred data region.
-- Whether the operational system is approved for cloud hosting and which data classes may be stored there.
+- MRD confirmation of cloud hosting and permitted data classes.
+- Review of cross-border processing, DPA, subprocessors, support/logging and global CDN implications.
+- Approved retention, backup, audit and recovery requirements.
 - Which fields are public, restricted to MRD, or shareable with NDRMO/RFMF/WAF and other partners.
 - Whether Google Drive remains the master for each existing register or ownership moves to the portal.
-- Approved retention, backup, audit and recovery requirements.
 
 ## 10. Non-goals for this foundation commit
 
