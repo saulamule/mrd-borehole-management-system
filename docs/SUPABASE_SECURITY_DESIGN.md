@@ -8,18 +8,20 @@
 - Repository: public GitHub source repository; production operational data must not be committed there.
 - Existing Google Drive integration: read-only source ingestion during transition.
 
-## Region and government data approval
+## Hosting region decision
 
-The Supabase region has deliberately **not** been selected. Supabase documents that the primary Postgres database, Auth service and Storage origin are hosted in the AWS region selected at project creation. It also documents limited processing outside the selected region, including account/billing data, support access, usage telemetry/logs and global CDN caching. The region choice is therefore not, by itself, a complete data-residency guarantee.
+**Selected target region: Oceania (Sydney), AWS `ap-southeast-2`.** This records the user's direction for the MRD project and is the region to select when the MRD-owned Supabase project is provisioned.
 
-Before creating a production project, MRD must approve:
-1. Whether cloud hosting of operational and community data is authorised.
+Supabase lists Sydney as a specific AWS region. The selected region determines the location of the primary Postgres database, Auth service and Storage origin. Supabase also documents processing outside the selected region for certain platform operations, including account and billing information, support access, telemetry/logs and global content delivery. Region selection is therefore not, by itself, a complete data-residency guarantee.
+
+Before production data is loaded, MRD ICT/security and the project owner must still confirm:
+1. Formal authority to host the relevant operational and community data in an overseas cloud service.
 2. Which data classes may be hosted in Supabase.
 3. Acceptable hosting and processing jurisdictions, including support, logs, backups and storage delivery.
 4. Contractual terms, DPA, subprocessors and any required government security review.
 5. Backup retention, recovery point objective (RPO), recovery time objective (RTO), and data deletion/retention requirements.
 
-Supabase currently lists these Asia-Pacific AWS regions: Mumbai (ap-south-1), Singapore (ap-southeast-1), Tokyo (ap-northeast-1), Seoul (ap-northeast-2) and Sydney (ap-southeast-2). Sydney and Singapore are sensible candidates for a Fiji-based latency and service review, but neither is pre-approved. Compare available regions against MRD's written residency, procurement and cross-border processing requirements before selecting one. Do not choose solely on latency.
+Do not create the production project or import operational data until these remaining approvals and controls are recorded. Supabase project regions cannot be changed in place; changing region later requires creating a new project and migrating.
 
 ## Split-publication controls
 
