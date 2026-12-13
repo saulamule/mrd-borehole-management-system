@@ -148,7 +148,7 @@ td,th{padding:10px;border-bottom:1px solid #e8edf2}tbody tr:hover{background:#f4
   <section class="panel"><h2>Geographic distribution of boreholes</h2><div id="map"></div>
    <div class="deployment-map-legend">
     <span><i class="deployment-legend-dot"></i><b>Flashing green:</b> deployment recorded as completed</span>
-    <span>Blue: Central</span><span>Green: Western</span><span>Orange: Northern</span><span>Purple: Eastern</span>
+    <span>Blue: Central</span><span>Teal: Western</span><span>Orange: Northern</span><span>Purple: Eastern</span>
     <span id="deploymentMapCount">Completed deployments: checking tracker…</span>
   </div>
   <div class="small" id="deploymentMapNote" style="margin-top:6px">Completed status is read from the Village Deployment tracker. Only exact location-name matches are plotted as completed.</div>
@@ -442,7 +442,7 @@ const RESOURCES = __RESOURCES_DATA_JSON__;
 const VILLAGE_DEPLOYMENT = RESOURCES.village_deployment || {title:"Village Deployment",headers:[],rows:[]};
 const ISLAND_FRESHWATER = __ISLAND_FRESHWATER_JSON__;
 document.getElementById("buildStamp").textContent = "Dashboard build: __BUILT_AT__ · Google Drive data sync: " + (RESOURCES.synced_at || "not yet connected");
-const colours={Central:"#2675b9",Western:"#22966f",Northern:"#d88a20",Eastern:"#8657ad",Unspecified:"#718096"};
+const colours={Central:"#2675b9",Western:"#0f766e",Northern:"#d88a20",Eastern:"#8657ad",Unspecified:"#718096"};
 const $=id=>document.getElementById(id);
 const fmt=v=>v===null||v===undefined||v===""?"Not recorded":v;
 const unique=key=>[...new Set(DATA.map(d=>d[key]).filter(x=>x&&x!=="Unspecified"&&x!=="Not recorded"))].sort();
