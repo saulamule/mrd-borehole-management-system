@@ -24,6 +24,21 @@ button{height:38px;padding:0 15px;border:0;border-radius:7px;background:var(--na
 .layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.85fr);gap:16px}
 .panel{padding:16px;margin-bottom:16px}.panel h2{font-size:16px;margin:0 0 12px;color:var(--navy)}
 #map{height:560px;border-radius:9px;border:1px solid var(--line)}
+.deployment-completed-marker{
+  position:relative;display:block;width:16px;height:16px;border-radius:50%;
+  background:#16a34a;border:3px solid #ffffff;
+  box-shadow:0 0 0 2px #15803d,0 1px 5px rgba(0,0,0,.55);
+  animation:deployment-pulse 1.6s ease-out infinite;
+}
+@keyframes deployment-pulse{
+  0%{box-shadow:0 0 0 2px #15803d,0 0 0 0 rgba(22,163,74,.55),0 1px 5px rgba(0,0,0,.55)}
+  70%{box-shadow:0 0 0 2px #15803d,0 0 0 12px rgba(22,163,74,0),0 1px 5px rgba(0,0,0,.55)}
+  100%{box-shadow:0 0 0 2px #15803d,0 0 0 0 rgba(22,163,74,0),0 1px 5px rgba(0,0,0,.55)}
+}
+@media(prefers-reduced-motion:reduce){.deployment-completed-marker{animation:none}}
+.deployment-map-legend{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:9px;font-size:11px;color:var(--muted)}
+.deployment-legend-dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#16a34a;border:2px solid #fff;box-shadow:0 0 0 1px #15803d}
+
 .charts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.chartbox{height:230px;position:relative}
 .legend{font-size:12px;color:var(--muted);line-height:1.6;margin-top:8px}
 .table-wrap{overflow:auto;max-height:470px;border:1px solid var(--line);border-radius:8px}
@@ -131,7 +146,12 @@ td,th{padding:10px;border-bottom:1px solid #e8edf2}tbody tr:hover{background:#f4
 <div class="layout">
  <div>
   <section class="panel"><h2>Geographic distribution of boreholes</h2><div id="map"></div>
-   <div class="legend">Marker colours: Central · blue | Western · green | Northern · orange | Eastern · purple. Select a marker for its register details. Clusters represent nearby boreholes.</div>
+   <div class="deployment-map-legend">
+    <span><i class="deployment-legend-dot"></i><b>Flashing green:</b> deployment recorded as completed</span>
+    <span>Blue: Central</span><span>Green: Western</span><span>Orange: Northern</span><span>Purple: Eastern</span>
+    <span id="deploymentMapCount">Completed deployments: checking tracker…</span>
+  </div>
+  <div class="small" id="deploymentMapNote" style="margin-top:6px">Completed status is read from the Village Deployment tracker. Only exact location-name matches are plotted as completed.</div>
   </section>
   <section class="panel"><h2>Borehole register</h2>
    <div class="small" id="tableCount" style="margin-bottom:9px"></div>
@@ -556,17 +576,88 @@ function popup(d){
  return `<div style="min-width:230px"><b style="font-size:14px">${esc(fmt(d.borehole))}</b><table>${fields.map(([k,v])=>`<tr><td style="font-weight:bold;padding:3px 6px">${esc(k)}</td><td style="padding:3px 6px">${esc(fmt(v))}</td></tr>`).join("")}</table></div>`;
 }
 function esc(x){return String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+// Read completed site records from the live-synced Village Deployment worksheet.
+// Match only exact, normalised location names against the borehole register. Do not
+// infer completion from pump-test or construction/reticulation fields.
+function normaliseSiteName(value){
+ return String(value||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"")
+  .toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ");
+}
+const deploymentHeaders=Array.isArray(VILLAGE_DEPLOYMENT.headers)?VILLAGE_DEPLOYMENT.headers:[];
+const deploymentRows=Array.isArray(VILLAGE_DEPLOYMENT.rows)?VILLAGE_DEPLOYMENT.rows:[];
+const deploymentColumn=label=>deploymentHeaders.indexOf(label);
+const deploymentValue=(row,label)=>{
+ const index=deploymentColumn(label);
+ return index>=0&&Array.isArray(row)&&row[index]!=null?String(row[index]).trim():"";
+};
+const completedStatuses=new Set(["completed","complete","fully completed","completed and verified"]);
+const completedDeployments=new Map();
+deploymentRows.forEach(row=>{
+ const site=deploymentValue(row,"Village / location");
+ const status=deploymentValue(row,"Status");
+ const key=normaliseSiteName(site);
+ if(!key||!completedStatuses.has(status.toLowerCase().trim())) return;
+ const record={
+  site,status,
+  teamType:deploymentValue(row,"Team type"),
+  teamNo:deploymentValue(row,"Team no."),
+  division:deploymentValue(row,"Division"),
+  date:deploymentValue(row,"Date deployed"),
+  remarks:deploymentValue(row,"Remarks")
+ };
+ if(!completedDeployments.has(key)) completedDeployments.set(key,[]);
+ completedDeployments.get(key).push(record);
+});
+let completedMappedSites=0;
+let completedUnmatchedSites=0;
+const completedLocationKeys=new Set();
+completedDeployments.forEach((records,key)=>{
+ if(DATA.some(d=>d.mapped&&normaliseSiteName(d.location)===key)){
+  completedMappedSites++;
+  completedLocationKeys.add(key);
+ }else completedUnmatchedSites++;
+});
+$("deploymentMapCount").textContent="Completed sites: "+completedDeployments.size+
+ " · mapped: "+completedMappedSites+
+ " · not matched to a borehole location: "+completedUnmatchedSites;
+if(completedUnmatchedSites>0){
+ $("deploymentMapNote").textContent="Some completed Village Deployment locations do not exactly match a mapped borehole register location ("+
+ completedUnmatchedSites+"). They are not plotted until their location/coordinates are reconciled.";
+}
 DATA.filter(d=>d.mapped).forEach(d=>{
- // MarkerClusterGroup supports L.Marker instances, not L.CircleMarker paths.
- // Use a small coloured divIcon so borehole points render and remain clusterable.
+ // Green pulsing marker is reserved for an exact site-name match whose
+ // Village Deployment tracker status is explicitly Completed.
+ const siteKey=normaliseSiteName(d.location);
+ const completionRecords=completedDeployments.get(siteKey)||[];
+ const isDeploymentCompleted=completionRecords.length>0;
  const colour=colours[d.division]||colours.Unspecified;
+ const markerHtml=isDeploymentCompleted
+  ?'<span class="deployment-completed-marker"></span>'
+  :`<span style="display:block;width:12px;height:12px;border-radius:50%;background:${colour};border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.65)"></span>`;
  const icon=L.divIcon({
    className:"borehole-marker-icon",
-   html:`<span style="display:block;width:12px;height:12px;border-radius:50%;background:${colour};border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.65)"></span>`,
-   iconSize:[16,16],iconAnchor:[8,8]
+   html:markerHtml,
+   iconSize:isDeploymentCompleted?[20,20]:[16,16],
+   iconAnchor:isDeploymentCompleted?[10,10]:[8,8]
  });
  const marker=L.marker([d.latitude,d.longitude],{icon});
- marker.bindPopup(popup(d));marker.bindTooltip(`${fmt(d.borehole)} · ${d.location}`);
+ let markerPopup=popup(d);
+ if(isDeploymentCompleted){
+  const details=completionRecords.map(record=>
+   `<div style="margin-top:8px;padding:8px;background:#ecfdf3;border-left:3px solid #16a34a;border-radius:5px">
+    <b style="color:#166534">✓ Deployment completed</b>
+    <div>Site: ${esc(record.site)}</div>
+    <div>Team: ${esc(record.teamNo||"Not recorded")} · ${esc(record.teamType||"Not recorded")}</div>
+    <div>Date deployed: ${esc(record.date||"Not recorded")}</div>
+    <div>Remarks: ${esc(record.remarks||"Not recorded")}</div>
+   </div>`
+  ).join("");
+  markerPopup+=details;
+ }
+ marker.bindPopup(markerPopup);
+ marker.bindTooltip(isDeploymentCompleted
+  ?`✓ COMPLETED · ${fmt(d.location)}`
+  :`${fmt(d.borehole)} · ${d.location}`);
  markers.set(d,marker);
 });
 function current(){
