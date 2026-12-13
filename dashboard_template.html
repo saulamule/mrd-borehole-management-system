@@ -38,6 +38,8 @@ button{height:38px;padding:0 15px;border:0;border-radius:7px;background:var(--na
 @media(prefers-reduced-motion:reduce){.deployment-completed-marker{animation:none}}
 .deployment-map-legend{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:9px;font-size:11px;color:var(--muted)}
 .deployment-legend-dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#16a34a;border:2px solid #fff;box-shadow:0 0 0 1px #15803d}
+.completed-deployment-pulse{position:relative;display:block;width:18px;height:18px;border-radius:50%;background:#16a34a;border:3px solid #fff;box-shadow:0 0 0 2px #15803d,0 1px 6px rgba(0,0,0,.6);animation:deployment-pulse 1.35s ease-out infinite}
+@media(prefers-reduced-motion:reduce){.completed-deployment-pulse{animation:none}}
 
 .charts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.chartbox{height:230px;position:relative}
 .legend{font-size:12px;color:var(--muted);line-height:1.6;margin-top:8px}
@@ -585,13 +587,20 @@ function normaliseSiteName(value){
 }
 const deploymentHeaders=Array.isArray(VILLAGE_DEPLOYMENT.headers)?VILLAGE_DEPLOYMENT.headers:[];
 const deploymentRows=Array.isArray(VILLAGE_DEPLOYMENT.rows)?VILLAGE_DEPLOYMENT.rows:[];
-const deploymentColumn=label=>deploymentHeaders.indexOf(label);
+const deploymentColumn=label=>deploymentHeaders.findIndex(h=>String(h||"").trim().toLowerCase()===label.toLowerCase());
 const deploymentValue=(row,label)=>{
  const index=deploymentColumn(label);
  return index>=0&&Array.isArray(row)&&row[index]!=null?String(row[index]).trim():"";
 };
+const deploymentCoordinate=(row,aliases)=>{
+ const index=deploymentHeaders.findIndex(h=>aliases.includes(String(h||"").trim().toLowerCase()));
+ if(index<0||!Array.isArray(row)||row[index]==null||String(row[index]).trim()==="") return null;
+ const value=Number(String(row[index]).replace(/,/g,"").trim());
+ return Number.isFinite(value)?value:null;
+};
 const completedStatuses=new Set(["completed","complete","fully completed","completed and verified"]);
 const completedDeployments=new Map();
+const completedCoordinateMarkers=[];
 deploymentRows.forEach(row=>{
  const site=deploymentValue(row,"Village / location");
  const status=deploymentValue(row,"Status");
@@ -603,24 +612,31 @@ deploymentRows.forEach(row=>{
   teamNo:deploymentValue(row,"Team no."),
   division:deploymentValue(row,"Division"),
   date:deploymentValue(row,"Date deployed"),
-  remarks:deploymentValue(row,"Remarks")
+  remarks:deploymentValue(row,"Remarks"),
+  latitude:deploymentCoordinate(row,["latitude","lat","gps latitude","latitude (decimal degrees)"]),
+  longitude:deploymentCoordinate(row,["longitude","long","lon","gps longitude","longitude (decimal degrees)"])
  };
  if(!completedDeployments.has(key)) completedDeployments.set(key,[]);
  completedDeployments.get(key).push(record);
 });
 let completedMappedSites=0;
 let completedUnmatchedSites=0;
+let completedCoordinateSites=0;
 completedDeployments.forEach((records,key)=>{
- if(DATA.some(d=>d.mapped&&normaliseSiteName(d.location)===key)){
-  completedMappedSites++;
- }else completedUnmatchedSites++;
+ const boreholeMatch=DATA.some(d=>d.mapped&&normaliseSiteName(d.location)===key);
+ if(boreholeMatch){completedMappedSites++;return;}
+ completedUnmatchedSites++;
+ if(records.some(r=>r.latitude!==null&&r.longitude!==null&&r.latitude>=-25&&r.latitude<=-10&&
+   ((r.longitude>=175&&r.longitude<=182)||(r.longitude>=-180&&r.longitude<=-175)))) completedCoordinateSites++;
 });
 $("deploymentMapCount").textContent="Completed sites: "+completedDeployments.size+
- " · mapped: "+completedMappedSites+
- " · not matched to a borehole location: "+completedUnmatchedSites;
-if(completedUnmatchedSites>0){
- $("deploymentMapNote").textContent="Some completed Village Deployment locations do not exactly match a mapped borehole register location ("+
- completedUnmatchedSites+"). They are not plotted until their location/coordinates are reconciled.";
+ " · borehole matched: "+completedMappedSites+
+ " · plotted from tracker coordinates: "+completedCoordinateSites+
+ " · still unmapped: "+(completedUnmatchedSites-completedCoordinateSites);
+if(completedUnmatchedSites>completedCoordinateSites){
+ $("deploymentMapNote").textContent="Some completed deployments still need valid latitude and longitude in the Village Deployment tracker. Add columns named Latitude and Longitude (decimal degrees) to plot those sites.";
+}else{
+ $("deploymentMapNote").textContent="Completed deployments are plotted using matching borehole coordinates or valid Latitude/Longitude recorded in the Village Deployment tracker.";
 }
 DATA.filter(d=>d.mapped).forEach(d=>{
  // Green pulsing marker is reserved for an exact site-name match whose
@@ -677,6 +693,21 @@ function render(){
  $("tableCount").textContent=`Showing ${rows.length} of ${DATA.length} register records · ${mapped.length} with mappable coordinates`;
  $("rows").innerHTML=rows.map(d=>`<tr><td>${esc(fmt(d.borehole))}</td><td>${esc(d.location)}</td><td>${esc(d.division)}</td><td>${esc(d.province)}</td><td>${esc(fmt(d.tikina))}</td><td>${esc(fmt(d.tikina_water_status))}</td><td>${d.tikina_critical_share===null?"Not recorded":(d.tikina_critical_share*100).toFixed(1)+"%"}</td><td>${esc(fmt(d.depth))}</td><td>${esc(fmt(d.discharge))}</td><td><span class="pill">${esc(d.pump_test)}</span></td><td><span class="pill">${esc(d.reticulation)}</span></td></tr>`).join("");
  clusters.clearLayers();mapped.forEach(d=>clusters.addLayer(markers.get(d)));
+ completedCoordinateMarkers.length=0;
+ completedDeployments.forEach((records,key)=>{
+  if(DATA.some(d=>d.mapped&&normaliseSiteName(d.location)===key)) return;
+  records.forEach(record=>{
+   const lat=record.latitude,lon=record.longitude;
+   if(lat===null||lon===null||lat< -25||lat> -10||!((lon>=175&&lon<=182)||(lon>=-180&&lon<=-175))) return;
+   const icon=L.divIcon({className:"borehole-marker-icon",
+    html:'<span class="completed-deployment-pulse"></span>',iconSize:[22,22],iconAnchor:[11,11]});
+   const marker=L.marker([lat,lon],{icon});
+   marker.bindPopup("<div style='min-width:220px'><b style='color:#166534'>✓ DEPLOYMENT COMPLETED</b><br><b>"+esc(record.site)+"</b><br>Team: "+esc(record.teamNo||"Not recorded")+" · "+esc(record.teamType||"Not recorded")+"<br>Date deployed: "+esc(record.date||"Not recorded")+"<br>Division: "+esc(record.division||"Not recorded")+"<br>Remarks: "+esc(record.remarks||"Not recorded")+"<br><small>Location plotted from Village Deployment tracker coordinates.</small></div>");
+   marker.bindTooltip("✓ COMPLETED · "+record.site);
+   completedCoordinateMarkers.push(marker);
+   clusters.addLayer(marker);
+  });
+ });
  // Keep the geographic extent fixed on Fiji; filters change markers, not map extent.
  const dc=counts(rows,"division");makeChart("divisionChart","bar",Object.keys(dc),Object.values(dc));
  const pc=counts(rows,"pump_test");makeChart("pumpChart","doughnut",Object.keys(pc),Object.values(pc));
