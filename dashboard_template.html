@@ -580,8 +580,8 @@ function esc(x){return String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 // Match only exact, normalised location names against the borehole register. Do not
 // infer completion from pump-test or construction/reticulation fields.
 function normaliseSiteName(value){
- return String(value||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"")
-  .toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ");
+ return String(value||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"")
+  .toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
 }
 const deploymentHeaders=Array.isArray(VILLAGE_DEPLOYMENT.headers)?VILLAGE_DEPLOYMENT.headers:[];
 const deploymentRows=Array.isArray(VILLAGE_DEPLOYMENT.rows)?VILLAGE_DEPLOYMENT.rows:[];
@@ -610,11 +610,9 @@ deploymentRows.forEach(row=>{
 });
 let completedMappedSites=0;
 let completedUnmatchedSites=0;
-const completedLocationKeys=new Set();
 completedDeployments.forEach((records,key)=>{
  if(DATA.some(d=>d.mapped&&normaliseSiteName(d.location)===key)){
   completedMappedSites++;
-  completedLocationKeys.add(key);
  }else completedUnmatchedSites++;
 });
 $("deploymentMapCount").textContent="Completed sites: "+completedDeployments.size+
