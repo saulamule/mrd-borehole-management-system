@@ -11,6 +11,7 @@ OUTPUT = ROOT / "docs" / "index.html"
 PURCHASING_JSON = ROOT / "data" / "purchasing_materials.json"
 RESOURCES_JSON = ROOT / "data" / "resources_data.json"
 ISLAND_STRATEGY_CSV = ROOT / "data" / "island_freshwater_strategy.csv"
+TEAM_LOGISTICS_JSON = ROOT / "data" / "team_logistics.json"
 
 def text(v):
     return (v or "").strip()
@@ -92,6 +93,10 @@ def main():
     if missing_island:
         raise SystemExit("Island freshwater strategy columns missing: " + ", ".join(missing_island))
     island_payload = json.dumps(island_strategy, ensure_ascii=False).replace("</", "<\\/")
+    if not TEAM_LOGISTICS_JSON.exists():
+        raise SystemExit(f"Missing team logistics data: {TEAM_LOGISTICS_JSON}")
+    team_logistics = json.loads(TEAM_LOGISTICS_JSON.read_text(encoding="utf-8"))
+    team_logistics_payload = json.dumps(team_logistics, ensure_ascii=False).replace("</", "<\\/")
 
     resources_payload = json.dumps(resources, ensure_ascii=False).replace("</", "<\\/")
     built = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
@@ -100,7 +105,8 @@ def main():
                     .replace("__MAPPED__", str(sum(r["mapped"] for r in records)))
                     .replace("__PURCHASING_DATA_JSON__", purchasing_payload)
                     .replace("__RESOURCES_DATA_JSON__", resources_payload)
-                    .replace("__ISLAND_FRESHWATER_JSON__", island_payload)
+                     .replace("__ISLAND_FRESHWATER_JSON__", island_payload)
+                    .replace("__TEAM_LOGISTICS_JSON__", team_logistics_payload)
                     .replace("__BUILT_AT__", built))
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     GIS_SOURCE = ROOT / "gis_layers"
