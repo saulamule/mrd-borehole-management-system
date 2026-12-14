@@ -123,6 +123,7 @@ td,th{padding:10px;border-bottom:1px solid #e8edf2}tbody tr:hover{background:#f4
   <button type="button" class="app-tab" data-tab="village-deployment">Village Deployment</button>
   <button type="button" class="app-tab" data-tab="deployment">Deployment 1</button>
   <button type="button" class="app-tab" data-tab="freshwater">Island Freshwater</button>
+  <button type="button" class="app-tab" data-tab="team-logistics">Team Deployment &amp; Logistics</button>
 </nav>
 <div id="overviewPanel" class="tab-panel">
 <section class="kpis">
@@ -429,6 +430,31 @@ td,th{padding:10px;border-bottom:1px solid #e8edf2}tbody tr:hover{background:#f4
   </section>
 </section>
 
+<section id="teamLogisticsPanel" class="tab-panel" hidden>
+ <div class="purchase-heading"><div><h2>Team Deployment &amp; Logistics</h2><p>Deployment teams, personnel, vehicle allocations and issued materials · source: National Disaster Response Taskforce logistics workbook</p></div></div>
+ <section class="purchase-kpis">
+  <div class="card kpi"><div class="label">Deployment records</div><div class="value" id="tlKpiDeployments">—</div><div class="hint">Site/team entries in source</div></div>
+  <div class="card kpi"><div class="label">Team numbers</div><div class="value" id="tlKpiTeams">—</div><div class="hint">Distinct team numbers recorded</div></div>
+  <div class="card kpi"><div class="label">Personnel entries</div><div class="value" id="tlKpiPeople">—</div><div class="hint">Named member entries</div></div>
+  <div class="card kpi"><div class="label">Vehicles in fleet list</div><div class="value" id="tlKpiFleet">—</div><div class="hint">Vehicles listed in Fleet Details</div></div>
+ </section>
+ <div class="purchase-notice"><b>Public dashboard view:</b> Team member names and vehicle registrations are displayed as approved. Personal contact numbers and driver licence numbers are excluded. Blank source fields remain blank; the Namata departure-date cell contains a source spreadsheet error and is labelled accordingly.</div>
+ <section class="panel purchase-filters">
+  <div class="field"><label for="tlSearch">Search teams / people / vehicles</label><input id="tlSearch" placeholder="Site, team, member, agency or registration"></div>
+  <div class="field"><label for="tlAgency">Agency</label><select id="tlAgency"><option value="">All agencies</option></select></div>
+  <button type="button" id="tlReset">Reset filters</button>
+ </section>
+ <section class="panel"><div class="purchase-table-heading"><h2>Team deployment register</h2><div class="small" id="tlDeploymentCount"></div></div>
+  <div class="table-wrap"><table class="purchase-table"><thead><tr><th>Departure</th><th>Site</th><th>Team</th><th>Duration</th><th>Return</th><th>Agencies</th><th>Team members / roles</th><th>Vehicle registrations</th></tr></thead><tbody id="tlDeploymentRows"></tbody></table></div>
+ </section>
+ <section class="panel"><div class="purchase-table-heading"><h2>Items issued by deployment</h2><div class="small" id="tlItemsCount"></div></div>
+  <div class="table-wrap"><table class="purchase-table"><thead><tr><th>Site</th><th>Team</th><th>Category / items and quantities</th></tr></thead><tbody id="tlItemRows"></tbody></table></div>
+ </section>
+ <section class="panel"><div class="purchase-table-heading"><h2>Fleet register</h2><div class="small" id="tlFleetCount"></div></div>
+  <div class="table-wrap"><table class="purchase-table"><thead><tr><th>Vehicle registration</th><th>Make</th><th>Model</th><th>Agency</th><th>Assigned driver (if recorded)</th></tr></thead><tbody id="tlFleetRows"></tbody></table></div>
+ </section>
+ <div class="purchase-warning"><b>Data quality note:</b> The workbook is a manually maintained operational record. Some vehicle registrations, names, agency descriptions and item quantities may need confirmation against dispatch records. A blank vehicle field means no registration was recorded in the deployment worksheet; it does not prove that no vehicle was used.</div>
+</section>
 </main>
 <footer>Mineral Resources Department · Generated from approved Google Drive sources · Verify source records before operational or field use</footer>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -440,6 +466,7 @@ const PURCHASING = __PURCHASING_DATA_JSON__;
 const RESOURCES = __RESOURCES_DATA_JSON__;
 const VILLAGE_DEPLOYMENT = RESOURCES.village_deployment || {title:"Village Deployment",headers:[],rows:[]};
 const ISLAND_FRESHWATER = __ISLAND_FRESHWATER_JSON__;
+const TEAM_LOGISTICS = __TEAM_LOGISTICS_JSON__;
 document.getElementById("buildStamp").textContent = "Dashboard build: __BUILT_AT__ · Google Drive data sync: " + (RESOURCES.synced_at || "not yet connected");
 const colours={Central:"#2675b9",Western:"#0f766e",Northern:"#d88a20",Eastern:"#8657ad",Unspecified:"#718096"};
 const $=id=>document.getElementById(id);
@@ -1097,6 +1124,30 @@ function renderDeployment(){
 }
 $("deploymentSearch").addEventListener("input",renderDeployment);
 $("deploymentProvince").addEventListener("change",renderDeployment);
+function renderTeamLogistics(){
+ const deployments=TEAM_LOGISTICS.deployments||[], fleet=TEAM_LOGISTICS.fleet||[];
+ const teams=[...new Set(deployments.map(x=>x.team).filter(Boolean))];
+ const people=deployments.reduce((n,x)=>n+(x.people||[]).length,0);
+ $("tlKpiDeployments").textContent=deployments.length;
+ $("tlKpiTeams").textContent=teams.length;
+ $("tlKpiPeople").textContent=people;
+ $("tlKpiFleet").textContent=fleet.length;
+ const agencies=[...new Set(deployments.flatMap(x=>x.agencies||[]).filter(Boolean))].sort();
+ if($("tlAgency").options.length===1) agencies.forEach(a=>{const o=document.createElement("option");o.value=a;o.textContent=a;$("tlAgency").appendChild(o)});
+ const q=$("tlSearch").value.toLowerCase().trim(),agency=$("tlAgency").value;
+ const rows=deployments.filter(x=>(!q||[x.site,x.team,x.date,x.duration,x.return,(x.people||[]).join(" "),(x.vehicles||[]).join(" "),(x.agencies||[]).join(" ")].join(" ").toLowerCase().includes(q))&&(!agency||(x.agencies||[]).includes(agency)));
+ $("tlDeploymentCount").textContent="Showing "+rows.length+" of "+deployments.length+" records";
+ $("tlDeploymentRows").innerHTML=rows.map(x=>"<tr><td>"+esc(x.date||"—")+"</td><td>"+esc(x.site||"—")+"</td><td>"+esc(x.team||"—")+"</td><td>"+esc(x.duration||"—")+"</td><td>"+esc(x.return||"—")+"</td><td>"+esc((x.agencies||[]).join(", ")||"—")+"</td><td>"+(x.people||[]).map(esc).join("<br>")+"</td><td>"+esc((x.vehicles||[]).join(", ")||"Not recorded")+"</td></tr>").join("")||"<tr><td colspan='8'>No matching deployment records.</td></tr>";
+ const itemRows=rows.filter(x=>(x.issued||[]).length);
+ $("tlItemsCount").textContent=itemRows.length+" deployments with recorded issue details";
+ $("tlItemRows").innerHTML=itemRows.map(x=>"<tr><td>"+esc(x.site)+"</td><td>"+esc(x.team||"—")+"</td><td>"+(x.issued||[]).map(esc).join("<br>")+"</td></tr>").join("")||"<tr><td colspan='3'>No issue details recorded.</td></tr>";
+ $("tlFleetCount").textContent=fleet.length+" fleet records";
+ $("tlFleetRows").innerHTML=fleet.map(x=>"<tr><td>"+esc(x.rego)+"</td><td>"+esc(x.make||"—")+"</td><td>"+esc(x.model||"—")+"</td><td>"+esc(x.agency||"—")+"</td><td>"+esc(x.driver||"—")+"</td></tr>").join("");
+}
+["tlSearch"].forEach(id=>$(id).addEventListener("input",renderTeamLogistics));
+$("tlAgency").addEventListener("change",renderTeamLogistics);
+$("tlReset").addEventListener("click",()=>{$("tlSearch").value="";$("tlAgency").value="";renderTeamLogistics()});
+
 function switchDashboardTab(tab){
   const isPurchase=tab==="purchasing";
   const isResources=tab==="resources";
@@ -1104,13 +1155,15 @@ function switchDashboardTab(tab){
   const isDeployment=tab==="deployment";
   const isShipping=tab==="shipping";
   const isFreshwater=tab==="freshwater";
-  $("overviewPanel").hidden=isPurchase || isResources || isVillageDeployment || isDeployment || isShipping || isFreshwater;
+  const isTeamLogistics=tab==="team-logistics";
+  $("overviewPanel").hidden=isPurchase || isResources || isVillageDeployment || isDeployment || isShipping || isFreshwater || isTeamLogistics;
   $("purchasingPanel").hidden=!isPurchase;
   $("resourcesPanel").hidden=!isResources;
   $("villageDeploymentPanel").hidden=!isVillageDeployment;
   $("deploymentPanel").hidden=!isDeployment;
   $("shippingPanel").hidden=!isShipping;
   $("freshwaterPanel").hidden=!isFreshwater;
+  $("teamLogisticsPanel").hidden=!isTeamLogistics;
   document.querySelectorAll(".app-tab").forEach(button=>button.classList.toggle("active",button.dataset.tab===tab));
   if(isPurchase) renderPurchasing();
   else if(isResources) renderResources();
@@ -1118,6 +1171,7 @@ function switchDashboardTab(tab){
   else if(isDeployment) renderDeployment();
   else if(isShipping) renderShipping();
   else if(isFreshwater) { renderFreshwater(); initFreshwaterMap(); setTimeout(()=>{if(freshwaterMap){freshwaterMap.invalidateSize();updateFreshwaterMap(getFilteredFreshwaterRows());}},100); }
+  else if(isTeamLogistics) renderTeamLogistics();
   else setTimeout(()=>map.invalidateSize(),80);
   window.scrollTo({top:0,behavior:"auto"});
 }
@@ -1128,6 +1182,7 @@ if(window.location.hash==="#village-deployment") switchDashboardTab("village-dep
 if(window.location.hash==="#deployment") switchDashboardTab("deployment");
 if(window.location.hash==="#shipping") switchDashboardTab("shipping");
 if(window.location.hash==="#freshwater") switchDashboardTab("freshwater");
+if(window.location.hash==="#team-logistics") switchDashboardTab("team-logistics");
 
 </script>
 </body></html>
