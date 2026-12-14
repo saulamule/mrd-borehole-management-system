@@ -1,0 +1,577 @@
+{
+  "source": "PROCUMENT_ LOGISTICS-National Disaster Response Taskforce-ELNINO.xlsx",
+  "worksheet": "Field Deployments Issue",
+  "deployments": [
+    {
+      "date": "01 Dec 2026",
+      "site": "Mabula District School",
+      "team": "14",
+      "duration": "3 weeks",
+      "return": "22 Dec 2026",
+      "vehicles": [
+        "GR 518"
+      ],
+      "agencies": [
+        "Ministry of Defence"
+      ],
+      "people": [
+        "Mitieli Toge — Team Leader / Carpenter"
+      ],
+      "issued": [
+        "2-inch PVC — 300 nos",
+        "Safety boots — 3 nos"
+      ]
+    },
+    {
+      "date": "",
+      "site": "Mabula village and Cikobau, Lau",
+      "team": "",
+      "duration": "",
+      "return": "",
+      "vehicles": [
+        "GT 532"
+      ],
+      "agencies": [
+        "MLMR",
+        "RFMF",
+        "WAF"
+      ],
+      "people": [
+        "Eferemo — Plumber (MLMR)",
+        "Covert — Carpenter (RFMF)",
+        "Vidaleba — Electrician (RFMF)",
+        "Waqatoki — Communications (RFMF)",
+        "Waisale — Plumber (WAF)",
+        "J.T. Ledua — Carpenter (WAF)"
+      ],
+      "issued": [
+        "Cement bags — 15 bags",
+        "6 m boxing timber — 4 nos",
+        "PVC 1/2 inch — 100 nos",
+        "1/2-inch polythene — 2 coils",
+        "40 mm polypipe — 4 coils",
+        "Crush water — 20 pax",
+        "Submersible electrical pump — 1",
+        "200 L diesel drum — 1",
+        "10,000 L tank — 1",
+        "Pipe fittings",
+        "Solar pump set — 1",
+        "Camping/cooking: Not issued",
+        "PPE entry: RFMF"
+      ]
+    },
+    {
+      "date": "03 Dec 2026",
+      "site": "Vagadra Village, Navosa",
+      "team": "8",
+      "duration": "2 weeks",
+      "return": "22 Dec 2026",
+      "vehicles": [
+        "GT 036",
+        "GT 343"
+      ],
+      "agencies": [
+        "MLMR",
+        "Ministry of Women",
+        "RFMF",
+        "WAF"
+      ],
+      "people": [
+        "Vetaia Tamani — Team Leader / Heavy Fitter Machinist (MLMR)",
+        "Maciu Tiko — Driver (Ministry of Women)",
+        "Joeli Varo — Drill crew I (MLMR)",
+        "Domonakibau — Carpenter (RFMF)",
+        "Nabaca — Labour (RFMF)",
+        "WAF personnel (2 entries)",
+        "Takelo — Communications (RFMF)"
+      ],
+      "issued": [
+        "Portable generator 7,500W — 1",
+        "Circular saw — 1",
+        "Grinder — 1",
+        "Drill — 1",
+        "Crowbar — 1",
+        "Spade — 2",
+        "Fork — 1",
+        "Polythene — 2 coils",
+        "Pipe fittings",
+        "Crush water — 20 pax",
+        "Stainless steel wire — 1",
+        "Pressure ring — 3",
+        "Tarpuline — 1",
+        "12 mm polyrope — 2",
+        "Camping/cooking: pot, basin, bowls/spoons, frying pan, chopper, kitchen knife, cooking spoon, stove, gas cylinder, mattresses",
+        "PPE: safety boots — 2; size note recorded"
+      ]
+    },
+    {
+      "date": "03 Dec 2026",
+      "site": "Hawau Settlement, Nadroga",
+      "team": "4",
+      "duration": "2 weeks",
+      "return": "22 Dec 2026",
+      "vehicles": [
+        "GT 380",
+        "GS 939"
+      ],
+      "agencies": [
+        "Ministry of Policing",
+        "Ministry of Defence",
+        "MLMR",
+        "RFMF",
+        "WAF"
+      ],
+      "people": [
+        "Josaia Ratu — Driver (Ministry of Policing)",
+        "Ravindra Deo — Driver (Ministry of Defence)",
+        "Para Weleilakeba — Team Leader / Carpenter (MLMR)",
+        "Baniwai — Drill Crew (MLMR)",
+        "Dakunaibuca — Carpenter (RFMF)",
+        "Mateyawa (RFMF)",
+        "Suliano (WAF)",
+        "Lemeki N (WAF)"
+      ],
+      "issued": [
+        "Portable generator — 1",
+        "Circular saw — 1",
+        "Grinder — 1",
+        "Drill — 1",
+        "Crowbar — 1",
+        "Spade — 2",
+        "Fork — 1",
+        "Polythene — 2",
+        "Pipe fittings",
+        "Camping/cooking: pots, basins, bowls/spoons, frying pans, chopper, kitchen knives, cooking spoon, stove, gas cylinder, mattresses",
+        "PPE: safety boots — 2; one pending issue noted"
+      ]
+    },
+    {
+      "date": "03 Dec 2026",
+      "site": "Kabisi Settlement, Nadroga",
+      "team": "5",
+      "duration": "2 weeks",
+      "return": "22 Dec 2026",
+      "vehicles": [
+        "GT 201",
+        "GU 253"
+      ],
+      "agencies": [
+        "RFMF",
+        "MLMR",
+        "WAF"
+      ],
+      "people": [
+        "Sitiveni Tukaituraga — Driver/Labour (RFMF)",
+        "Taniela Nasorowale — Driver/Labour (RFMF)",
+        "Inia Ratumaiyale — Labourer (RFMF)",
+        "Kalivati Ratotodro — Team Leader / TA Survey (MLMR)",
+        "Jovilisi — Plumber (MLMR)",
+        "WAF personnel (1 entry)",
+        "Rabeka — Carpenter (RFMF)"
+      ],
+      "issued": [
+        "Portable generator — 1",
+        "Circular saw — 1",
+        "Grinder — 1",
+        "Drill — 1",
+        "Crowbar — 1",
+        "Spade — 2",
+        "Fork — 1",
+        "Polythene — 7",
+        "Pipe fittings",
+        "Crush water — 20 pax",
+        "Mattresses — 6",
+        "Camping/cooking: pots, basins, bowls/spoons, frying pans, chopper, kitchen knives, cooking spoon, stove, gas cylinder",
+        "PPE: safety boots — 4; one pending issue noted"
+      ]
+    },
+    {
+      "date": "03 Dec 2026",
+      "site": "Dravuwalu village, Kadavu",
+      "team": "2",
+      "duration": "1 week",
+      "return": "22 Dec 2026",
+      "vehicles": [
+        "GS 702"
+      ],
+      "agencies": [
+        "MLMR",
+        "RFMF",
+        "WAF"
+      ],
+      "people": [
+        "Kolinio Rayasi — TOHG-Drilling (MLMR)",
+        "Venieli Saravou — Plumber (MLMR)",
+        "Taniela Vuli — Carpenter (MLMR)",
+        "Leilovo (RFMF)",
+        "Ratuvou (RFMF)",
+        "Molly — Communications (RFMF)",
+        "Semi (WAF)",
+        "Salesi (WAF)"
+      ],
+      "issued": [
+        "Cement bags — 20",
+        "Cement blocks — 25",
+        "Crush water — 20 pax",
+        "PPE: safety boots — 4 (3 RFMF, 1 MRD)",
+        "Camping/cooking: no items issued"
+      ]
+    },
+    {
+      "date": "07 Dec 2026",
+      "site": "Vavalagi I",
+      "team": "10",
+      "duration": "2 weeks",
+      "return": "21 Dec 2026",
+      "vehicles": [],
+      "agencies": [
+        "Min. of Forestry",
+        "MLMR",
+        "RFMF",
+        "WAF"
+      ],
+      "people": [
+        "Waisale Ravarava — TOHG-Drilling (MLMR)",
+        "Manoa — Drill crew II (MLMR)",
+        "Tevita Namela — Electrician (RFMF)",
+        "Samuela Ratudina — Labour (RFMF)",
+        "Nayagodamu — Communications (RFMF)"
+      ],
+      "issued": [
+        "Crush water — 20",
+        "Shovel — 2",
+        "Crush water packs — 20 pax",
+        "Fork — 2",
+        "Rope — 2",
+        "Solar set — 1",
+        "Drill — 1",
+        "Gas cylinder — 1",
+        "Circular saw — 1",
+        "First Aid Kit — 1",
+        "Grinder",
+        "Pipe fittings — 1",
+        "Mesh wire — 20",
+        "Cement — 3",
+        "Chain link — 20 bags",
+        "Gravel mix — 1",
+        "10,000 L tank — 20",
+        "Aluminium (Gal) 40 mm — 1",
+        "Stainless steel wire rope",
+        "Tarpuline — 1",
+        "PPE: safety boots — 2"
+      ]
+    },
+    {
+      "date": "07 Dec 2026",
+      "site": "Vavalagi II",
+      "team": "11",
+      "duration": "2 weeks",
+      "return": "21 Dec 2026",
+      "vehicles": [],
+      "agencies": [
+        "Min. of Forestry",
+        "MLMR",
+        "RFMF",
+        "WAF"
+      ],
+      "people": [
+        "Epeli Silasila — TA-Drilling (MLMR)",
+        "Jope Ravolaca — Plumber (MLMR)",
+        "Mateo Turagasau — Labour (RFMF)",
+        "Wulfred Seli — Electrician (RFMF)"
+      ],
+      "issued": [
+        "Crush water — 20",
+        "Shovel — 2",
+        "Crush water packs — 20 pax",
+        "Fork — 2",
+        "Rope — 2",
+        "Solar set — 1",
+        "Drill — 1",
+        "Gas cylinder — 1",
+        "Circular saw — 1",
+        "First Aid Kit — 1",
+        "Grinder — 1",
+        "Pipe fittings",
+        "Mesh wire — 1",
+        "Cement — 20",
+        "Chain link — 3",
+        "Gravel mix — 20 bags",
+        "10,000 L tank — 1",
+        "Aluminium (Gal) 40 mm — 20",
+        "Stainless steel wire rope — 1",
+        "Tarpuline — 1",
+        "PPE: safety boots — 2"
+      ]
+    },
+    {
+      "date": "11 Dec 2026",
+      "site": "Drumasi Settlement",
+      "team": "1",
+      "duration": "2",
+      "return": "22 Dec 2026",
+      "vehicles": [
+        "MV 172"
+      ],
+      "agencies": [
+        "Legal Aid",
+        "MLMR",
+        "RFMF",
+        "WAF"
+      ],
+      "people": [
+        "Kinijoji — Driver/Labour (Legal Aid)",
+        "Jese Sorovi — Electrician (MLMR)",
+        "Apenisa Davetawalu — Team Leader (MLMR)",
+        "Samuela Wainibula — Communications (RFMF)",
+        "Matanavutu (RFMF)",
+        "Isoa Tuwere (RFMF)"
+      ],
+      "issued": [
+        "Shovel — 1",
+        "Fork — 1",
+        "Gas cylinder — 1",
+        "Grinder — 1",
+        "Crowbar — 1",
+        "Portable generator — 1",
+        "PPE: safety boots — 1 (size 12)"
+      ]
+    },
+    {
+      "date": "Date cell error in source",
+      "site": "Namata settlement",
+      "team": "7",
+      "duration": "2",
+      "return": "",
+      "vehicles": [
+        "MV 175"
+      ],
+      "agencies": [
+        "Legal Aid",
+        "MLMR",
+        "RFMF",
+        "WAF"
+      ],
+      "people": [
+        "Joshua Baleiwai — Driver/Labour (Legal Aid)",
+        "Alipate Raikabula — Team Leader (MLMR)",
+        "Papalagi Waqa — Drill crew I (MLMR)",
+        "Veidreyaki (RFMF)",
+        "Bainivalu (RFMF)",
+        "Matiyavi (RFMF)"
+      ],
+      "issued": [
+        "Fork — 1",
+        "Portable generator — 1",
+        "Crush water — 10 pax",
+        "Gas cylinder — 1",
+        "Grinder — 1",
+        "PPE: safety boot — 1 (size 9)"
+      ]
+    },
+    {
+      "date": "11 Dec 2026",
+      "site": "Lau settlement",
+      "team": "12",
+      "duration": "2",
+      "return": "",
+      "vehicles": [
+        "GT 215"
+      ],
+      "agencies": [
+        "Ministry of Education",
+        "MLMR",
+        "RFMF",
+        "WAF"
+      ],
+      "people": [
+        "John Fleming — Driver/Labour (Ministry of Education)",
+        "Jone Tuifagalele — Team Leader (MLMR)",
+        "Ratu Sanadali — Drill crew I (MLMR)",
+        "Sharma (RFMF)",
+        "Lewayaca (RFMF)",
+        "Mokuiveikau (RFMF)"
+      ],
+      "issued": [
+        "Fork — 1",
+        "Shovel — 1",
+        "Tarpuline — 1",
+        "Crush water — 10 pax",
+        "Crowbar — 1",
+        "Grinder — 1",
+        "Portable generator — 1"
+      ]
+    },
+    {
+      "date": "11 Dec 2026",
+      "site": "Vatusekiyasawa village",
+      "team": "13",
+      "duration": "2",
+      "return": "",
+      "vehicles": [
+        "GU 152"
+      ],
+      "agencies": [
+        "Ministry of Education",
+        "MLMR",
+        "RFMF",
+        "WAF"
+      ],
+      "people": [
+        "Viliame Kitione — Driver/Labour (Ministry of Education)",
+        "Livi Yavala — Team Leader (MLMR)",
+        "Kavekini Sugumai — Drill crew I (MLMR)",
+        "Ligakaukauwa (RFMF)",
+        "Nasaumalumu (RFMF)"
+      ],
+      "issued": [
+        "Shovel — 1",
+        "Fork — 1",
+        "Gas cylinder — 1",
+        "Grinder — 1",
+        "Crowbar — 1",
+        "Portable generator — 1"
+      ]
+    },
+    {
+      "date": "11 Dec 2026",
+      "site": "Nadepo settlement",
+      "team": "15",
+      "duration": "2",
+      "return": "",
+      "vehicles": [
+        "GT 652"
+      ],
+      "agencies": [
+        "RFMF",
+        "MLMR",
+        "WAF"
+      ],
+      "people": [
+        "Josefa Vakanawa — Driver/Labour (RFMF)",
+        "Tiko Wasasala — Communications (RFMF)",
+        "Jese Tokoni — Electrician (RFMF)",
+        "Mosese Tuikuku — TA Reticulation (MLMR)",
+        "Asaeli Cavuilagi (MLMR)"
+      ],
+      "issued": [
+        "Gas cylinder — 1",
+        "Crowbar"
+      ]
+    }
+  ],
+  "fleet": [
+    {
+      "rego": "GT380",
+      "make": "Toyota",
+      "model": "Hilux",
+      "agency": "Ministry of Policing and Communication",
+      "driver": "Josaia Ratu"
+    },
+    {
+      "rego": "GS939",
+      "make": "Toyota",
+      "model": "Hilux",
+      "agency": "Ministry of Defence and Veteran Affairs",
+      "driver": "Ravindra Deo"
+    },
+    {
+      "rego": "GT201",
+      "make": "Toyota",
+      "model": "Hilux",
+      "agency": "Ministry of Local Government",
+      "driver": "Sitiveni Tukaituraga"
+    },
+    {
+      "rego": "GU253",
+      "make": "GWM",
+      "model": "Cannon",
+      "agency": "Republic of Fiji Military Forces",
+      "driver": "Taniela Nasorowaqa"
+    },
+    {
+      "rego": "GT652",
+      "make": "Toyota",
+      "model": "LC76",
+      "agency": "Ministry of Women, Children, Social Protection and Cohesion",
+      "driver": ""
+    },
+    {
+      "rego": "GT343",
+      "make": "Toyota",
+      "model": "Hilux",
+      "agency": "Ministry of Women, Children, Social Protection and Cohesion",
+      "driver": "Maciu Tiko"
+    },
+    {
+      "rego": "MV174",
+      "make": "Toyota",
+      "model": "Hilux",
+      "agency": "Legal Aid Commission",
+      "driver": "Kini Joji Niuqila"
+    },
+    {
+      "rego": "MV175",
+      "make": "Toyota",
+      "model": "Hilux",
+      "agency": "Legal Aid Commission",
+      "driver": "Joshua Baleiwai"
+    },
+    {
+      "rego": "GU267",
+      "make": "Toyota",
+      "model": "LC79",
+      "agency": "Ministry of Forestry",
+      "driver": "Orisi Baleitavea"
+    },
+    {
+      "rego": "GU152",
+      "make": "GWM",
+      "model": "Cannon",
+      "agency": "Ministry of Education",
+      "driver": ""
+    },
+    {
+      "rego": "GT215",
+      "make": "Toyota",
+      "model": "Hilux",
+      "agency": "Ministry of Education",
+      "driver": ""
+    },
+    {
+      "rego": "GT036",
+      "make": "Toyota",
+      "model": "Cruiser",
+      "agency": "MLMR",
+      "driver": ""
+    },
+    {
+      "rego": "GS909",
+      "make": "Toyota",
+      "model": "Cruiser",
+      "agency": "MLMR",
+      "driver": ""
+    },
+    {
+      "rego": "GR804",
+      "make": "",
+      "model": "Tractor",
+      "agency": "MLMR",
+      "driver": ""
+    },
+    {
+      "rego": "GT648",
+      "make": "Isuzu",
+      "model": "Truck (7 Ton)",
+      "agency": "Republic of Fiji Military Forces",
+      "driver": ""
+    },
+    {
+      "rego": "GS702",
+      "make": "",
+      "model": "",
+      "agency": "",
+      "driver": ""
+    }
+  ]
+}
