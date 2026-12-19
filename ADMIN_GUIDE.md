@@ -33,6 +33,19 @@ The service account reads the source files only. It does not edit or overwrite t
 - A missing source file, changed worksheet layout, validation error or Google API failure stops the build.
 - Failed builds do not replace the currently deployed dashboard.
 
+## Supabase dashboard data connection
+
+The Village Deployment tab reads approved fields from the Supabase view `public.village_deployments_public`. Configure these GitHub Actions repository variables so both the manual build and scheduled Google Drive build can inject the public connection details at build time:
+
+- `SUPABASE_URL` — the MRD Supabase project URL.
+- `SUPABASE_PUBLISHABLE_KEY` — the project's `sb_publishable_` key.
+
+Location: **Repository Settings → Secrets and variables → Actions → Variables**.
+
+The publishable key is intended for public client applications. Do not add a Supabase secret key or legacy service-role key to the website, repository source, or generated dashboard. The Supabase table must retain Row Level Security. Public browser access should be limited to the approved columns exposed by `village_deployments_public`; source remarks and administrative fields are not included in that view.
+
+The site uses the existing Google Drive snapshot as a fallback if the Supabase request is unavailable. A successful build alone does not enable public website deployment; the separate MRD public-release approval gate still applies.
+
 ## Public-release approval
 
 Because the repository and Pages website are public, the synchronisation workflow does not publish new source data by default.
