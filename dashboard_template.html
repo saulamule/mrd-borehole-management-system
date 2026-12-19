@@ -474,7 +474,7 @@ let villageDataSource = "Google Drive fallback";
 try {
   if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) throw new Error("Supabase build variables are not configured.");
   const response = await fetch(
-    SUPABASE_URL + "/rest/v1/village_deployments_public?select=source_row_no,site_name,team_type,team_number,division,deployment_status,reticulation_completed,reticulation_status,date_deployed&order=source_row_no.asc",
+    SUPABASE_URL + "/rest/v1/village_deployments_public?select=source_row_no,site_name,team_type,team_number,division,deployment_status,reticulation_completed,reticulation_status,date_deployed,latitude,longitude&order=source_row_no.asc",
     {headers:{
       "apikey": SUPABASE_PUBLISHABLE_KEY,
       "Accept": "application/json"
@@ -483,7 +483,7 @@ try {
   if (!response.ok) throw new Error("Supabase request failed: HTTP " + response.status);
   const liveRows = await response.json();
   if (!Array.isArray(liveRows)) throw new Error("Supabase returned an unexpected response.");
-  const headers = ["No.","Village / location","Team type","Team no.","Division","Status","Date deployed","Reticulation Status","Reticulation Completed"];
+  const headers = ["No.","Village / location","Team type","Team no.","Division","Status","Date deployed","Reticulation Status","Reticulation Completed","Latitude","Longitude"];
   const rows = liveRows.map(record => [
     record.source_row_no,
     record.site_name,
@@ -493,7 +493,9 @@ try {
     record.deployment_status,
     record.date_deployed,
     record.reticulation_status || "",
-    record.reticulation_completed ? "Yes" : "No"
+    record.reticulation_completed ? "Yes" : "No",
+    record.latitude,
+    record.longitude
   ]);
   VILLAGE_DEPLOYMENT = {title:"Village Deployment",headers,rows};
   villageDataSource = "Supabase live";
