@@ -78,7 +78,7 @@ jobs:
           import re
           from pathlib import Path
           html = Path("docs/index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script(?:\\s+type=\"module\")?>(.*?)</script>", html, flags=re.DOTALL)
+          scripts = re.findall(r"<script(?:\s+type=\"module\")?>(.*?)</script>", html, flags=re.DOTALL)
           if not scripts:
               raise SystemExit("No inline dashboard JavaScript found.")
           Path("/tmp/mrd-dashboard.mjs").write_text(scripts[-1], encoding="utf-8")
