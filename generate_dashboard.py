@@ -84,6 +84,44 @@ def main():
     purchasing_payload = json.dumps(purchasing, ensure_ascii=False).replace("</", "<\\/")
     resources = json.loads(RESOURCES_JSON.read_text(encoding="utf-8")) if RESOURCES_JSON.exists() else {"synced_at": None, "sheets": []}
     resources.setdefault("village_deployment", {"title": "Village Deployment", "headers": [], "rows": []})
+
+    # Publish only the agreed Village Deployment fields in the static fallback.
+    # Remarks are excluded from the generated public HTML; the live Supabase view
+    # uses the same approved field set.
+    village_source = resources.get("village_deployment", {})
+    village_headers = village_source.get("headers", [])
+    village_rows = village_source.get("rows", [])
+    village_required = ["No.", "Village / location", "Team type", "Team no.", "Division", "Status", "Date deployed"]
+    village_index = {str(name).strip(): index for index, name in enumerate(village_headers)}
+    if all(name in village_index for name in village_required):
+        public_headers = village_required + ["Reticulation Status", "Reticulation Completed"]
+        public_rows = []
+        completed_values = {"completed", "complete", "fully completed", "completed and verified"}
+        for source_row in village_rows:
+            status = str(source_row[village_index["Status"]] or "").strip()
+            is_reticulation_complete = status.casefold() in completed_values
+            public_rows.append([
+                source_row[village_index["No."]],
+                source_row[village_index["Village / location"]],
+                source_row[village_index["Team type"]],
+                source_row[village_index["Team no."]],
+                source_row[village_index["Division"]],
+                status,
+                source_row[village_index["Date deployed"]],
+                "Completed" if is_reticulation_complete else "",
+                "Yes" if is_reticulation_complete else "No",
+            ])
+        resources["village_deployment"] = {
+            "title": "Village Deployment",
+            "headers": public_headers,
+            "rows": public_rows,
+        }
+    else:
+        resources["village_deployment"] = {
+            "title": "Village Deployment",
+            "headers": [],
+            "rows": [],
+        }
     with ISLAND_STRATEGY_CSV.open("r", encoding="utf-8-sig", newline="") as f:
         island_strategy = list(csv.DictReader(f))
     island_required = ["province", "island", "admin", "geology", "inhabited", "source", "evaluation", "priority", "pathway_code"]
