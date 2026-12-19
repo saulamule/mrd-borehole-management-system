@@ -2,7 +2,7 @@
 """Build the MRD Borehole Management System dashboard from data/boreholes.csv."""
 from pathlib import Path
 from datetime import datetime, timezone
-import csv, json, re, sys
+import csv, json, re, sys, os
 
 ROOT = Path(__file__).resolve().parent
 CSV_FILE = ROOT / "data" / "boreholes.csv"
@@ -107,7 +107,9 @@ def main():
                     .replace("__RESOURCES_DATA_JSON__", resources_payload)
                      .replace("__ISLAND_FRESHWATER_JSON__", island_payload)
                     .replace("__TEAM_LOGISTICS_JSON__", team_logistics_payload)
-                    .replace("__BUILT_AT__", built))
+                    .replace("__BUILT_AT__", built)
+                    .replace("__SUPABASE_URL__", json.dumps(os.environ.get("SUPABASE_URL", "")))
+                    .replace("__SUPABASE_PUBLISHABLE_KEY__", json.dumps(os.environ.get("SUPABASE_PUBLISHABLE_KEY", ""))))
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     GIS_SOURCE = ROOT / "gis_layers"
     GIS_OUTPUT = OUTPUT.parent / "gis_layers"
