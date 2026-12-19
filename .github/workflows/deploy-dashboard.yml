@@ -36,6 +36,9 @@ jobs:
       - name: Validate master register
         run: python validate_data.py
       - name: Generate dashboard
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
         run: python generate_dashboard.py
       - name: Upload Pages artifact
         if: vars.MRD_DASHBOARD_PUBLIC_RELEASE_APPROVED == 'true'
