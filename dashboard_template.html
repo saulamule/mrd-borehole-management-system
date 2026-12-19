@@ -257,9 +257,10 @@ td,th{padding:10px;border-bottom:1px solid #e8edf2}tbody tr:hover{background:#f4
     <div class="card kpi"><div class="label">Teams represented</div><div class="value" id="vKpiTeams">—</div><div class="hint">Distinct team numbers</div></div>
     <div class="card kpi"><div class="label">Divisions covered</div><div class="value" id="vKpiDivisions">—</div><div class="hint">Distinct divisions in the tracker</div></div>
     <div class="card kpi"><div class="label">Status categories</div><div class="value" id="vKpiStatuses">—</div><div class="hint">Distinct recorded statuses</div></div>
+    <div class="card kpi"><div class="label">Reticulation completed</div><div class="value" id="vKpiReticCompleted">—</div><div class="hint">Verified completed reticulation sites</div></div>
   </section>
   <div class="purchase-notice">
-    <b>Source data:</b> This tab reflects the Village Deployment worksheet directly. It retains the recorded village/location, team type, team number, division, status, date deployed and remarks. Blank source cells remain blank.
+    <b>Source data:</b> Village deployment records are read from the approved Supabase public view when available. The public view excludes source remarks and other administrative fields. The existing Google Drive snapshot is used as a fallback if Supabase is unavailable.
   </div>
   <section class="panel purchase-filters">
     <div class="field"><label for="villageSearch">Search village / location</label><input id="villageSearch" placeholder="Village, team, division or remark"></div>
@@ -460,14 +461,49 @@ td,th{padding:10px;border-bottom:1px solid #e8edf2}tbody tr:hover{background:#f4
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script>
+<script type="module">
 const DATA = __DATA_JSON__;
 const PURCHASING = __PURCHASING_DATA_JSON__;
 const RESOURCES = __RESOURCES_DATA_JSON__;
-const VILLAGE_DEPLOYMENT = RESOURCES.village_deployment || {title:"Village Deployment",headers:[],rows:[]};
+let VILLAGE_DEPLOYMENT = RESOURCES.village_deployment || {title:"Village Deployment",headers:[],rows:[]};
 const ISLAND_FRESHWATER = __ISLAND_FRESHWATER_JSON__;
 const TEAM_LOGISTICS = __TEAM_LOGISTICS_JSON__;
-document.getElementById("buildStamp").textContent = "Dashboard build: __BUILT_AT__ · Google Drive data sync: " + (RESOURCES.synced_at || "not yet connected");
+const SUPABASE_URL = "https://hqbyesinztentfkwupbx.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ZVZ5R6csWRFxns6WIpk32Q_I9fw_CpC";
+let villageDataSource = "Google Drive fallback";
+try {
+  const response = await fetch(
+    SUPABASE_URL + "/rest/v1/village_deployments_public?select=source_row_no,site_name,team_type,team_number,division,deployment_status,reticulation_completed,reticulation_status,date_deployed&order=source_row_no.asc",
+    {headers:{
+      "apikey": SUPABASE_PUBLISHABLE_KEY,
+      "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY,
+      "Accept": "application/json"
+    }}
+  );
+  if (!response.ok) throw new Error("Supabase request failed: HTTP " + response.status);
+  const liveRows = await response.json();
+  if (!Array.isArray(liveRows)) throw new Error("Supabase returned an unexpected response.");
+  const headers = ["No.","Village / location","Team type","Team no.","Division","Status","Date deployed","Reticulation Status","Reticulation Completed"];
+  const rows = liveRows.map(record => [
+    record.source_row_no,
+    record.site_name,
+    record.team_type,
+    record.team_number,
+    record.division,
+    record.deployment_status,
+    record.date_deployed,
+    record.reticulation_status || "",
+    record.reticulation_completed ? "Yes" : "No"
+  ]);
+  VILLAGE_DEPLOYMENT = {title:"Village Deployment",headers,rows};
+  villageDataSource = "Supabase live";
+} catch (error) {
+  console.warn("Supabase village deployment data unavailable; using the existing dashboard snapshot.", error);
+  villageDataSource = "Google Drive fallback (Supabase not available)";
+}
+document.getElementById("buildStamp").textContent =
+  "Dashboard build: __BUILT_AT__ · Google Drive data sync: " +
+  (RESOURCES.synced_at || "not yet connected") + " · Village deployment: " + villageDataSource;
 const colours={Central:"#2675b9",Western:"#0f766e",Northern:"#d88a20",Eastern:"#8657ad",Unspecified:"#718096"};
 const $=id=>document.getElementById(id);
 const fmt=v=>v===null||v===undefined||v===""?"Not recorded":v;
@@ -627,7 +663,7 @@ const completedDeployments=new Map();
 const completedCoordinateMarkers=[];
 deploymentRows.forEach(row=>{
  const site=deploymentValue(row,"Village / location");
- const status=deploymentValue(row,"Status");
+ const status=deploymentValue(row,"Reticulation Status") || deploymentValue(row,"Status");
  const key=normaliseSiteName(site);
  if(!key||!completedStatuses.has(status.toLowerCase().trim())) return;
  const record={
@@ -653,7 +689,7 @@ completedDeployments.forEach((records,key)=>{
  if(records.some(r=>r.latitude!==null&&r.longitude!==null&&r.latitude>=-25&&r.latitude<=-10&&
    ((r.longitude>=175&&r.longitude<=182)||(r.longitude>=-180&&r.longitude<=-175)))) completedCoordinateSites++;
 });
-$("deploymentMapCount").textContent="Completed sites: "+completedDeployments.size+
+$("deploymentMapCount").textContent="Reticulation completed sites: "+completedDeployments.size+
  " · borehole matched: "+completedMappedSites+
  " · plotted from tracker coordinates: "+completedCoordinateSites+
  " · still unmapped: "+(completedUnmatchedSites-completedCoordinateSites);
@@ -683,7 +719,7 @@ DATA.filter(d=>d.mapped).forEach(d=>{
  if(isDeploymentCompleted){
   const details=completionRecords.map(record=>
    `<div style="margin-top:8px;padding:8px;background:#ecfdf3;border-left:3px solid #16a34a;border-radius:5px">
-    <b style="color:#166534">✓ Deployment completed</b>
+    <b style="color:#166534">✓ Reticulation completed</b>
     <div>Site: ${esc(record.site)}</div>
     <div>Team: ${esc(record.teamNo||"Not recorded")} · ${esc(record.teamType||"Not recorded")}</div>
     <div>Date deployed: ${esc(record.date||"Not recorded")}</div>
@@ -694,7 +730,7 @@ DATA.filter(d=>d.mapped).forEach(d=>{
  }
  marker.bindPopup(markerPopup);
  marker.bindTooltip(isDeploymentCompleted
-  ?`✓ COMPLETED · ${fmt(d.location)}`
+  ?`✓ RETICULATION COMPLETED · ${fmt(d.location)}`
   :`${fmt(d.borehole)} · ${d.location}`);
  markers.set(d,marker);
 });
@@ -875,10 +911,15 @@ function renderVillageDeployment(){
   const divisions=distinct("Division");
   const statuses=distinct("Status");
   const teamTypes=distinct("Team type");
+  const reticulationStatuses=rows.map(row=>value(row,"Reticulation Status").toLowerCase()).filter(Boolean);
+  const reticulationCompleted=reticulationStatuses.length
+    ? reticulationStatuses.filter(status=>["completed","complete","fully completed","completed and verified"].includes(status)).length
+    : rows.filter(row=>["completed","complete","fully completed","completed and verified"].includes(value(row,"Status").toLowerCase())).length;
   $("vKpiSites").textContent=rows.length;
   $("vKpiTeams").textContent=teams.length;
   $("vKpiDivisions").textContent=divisions.length;
   $("vKpiStatuses").textContent=statuses.length;
+  $("vKpiReticCompleted").textContent=reticulationCompleted;
   const fillVillageFilter=(id,items)=>{
     const select=$(id);
     if(select.options.length>1)return;
