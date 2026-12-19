@@ -67,6 +67,9 @@ jobs:
         run: python validate_data.py
 
       - name: Generate dashboard
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
         run: python generate_dashboard.py
 
       - name: Check generated dashboard JavaScript
@@ -75,14 +78,14 @@ jobs:
           import re
           from pathlib import Path
           html = Path("docs/index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
+          scripts = re.findall(r"<script(?:\\s+type=\"module\")?>(.*?)</script>", html, flags=re.DOTALL)
           if not scripts:
               raise SystemExit("No inline dashboard JavaScript found.")
-          Path("/tmp/mrd-dashboard.js").write_text(scripts[-1], encoding="utf-8")
-          if any(token in html for token in ("__RESOURCES_DATA_JSON__", "__DATA_JSON__", "__ISLAND_FRESHWATER_JSON__")):
+          Path("/tmp/mrd-dashboard.mjs").write_text(scripts[-1], encoding="utf-8")
+          if any(token in html for token in ("__RESOURCES_DATA_JSON__", "__DATA_JSON__", "__ISLAND_FRESHWATER_JSON__", "__SUPABASE_URL__", "__SUPABASE_PUBLISHABLE_KEY__")):
               raise SystemExit("A dashboard data placeholder was not replaced.")
           PY
-          node --check /tmp/mrd-dashboard.js
+          node --check /tmp/mrd-dashboard.mjs
 
       - name: Publish approval status
         run: |
