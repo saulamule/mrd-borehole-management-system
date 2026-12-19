@@ -35,7 +35,7 @@ The service account reads the source files only. It does not edit or overwrite t
 
 ## Supabase dashboard data connection
 
-The Village Deployment tab reads approved fields from the Supabase view `public.village_deployments_public`. Configure these GitHub Actions repository variables so both the manual build and scheduled Google Drive build can inject the public connection details at build time:
+The Village Deployment tab reads approved fields from the Supabase view `public.village_deployments_public`, including optional latitude and longitude for green map markers. Configure these GitHub Actions repository variables so both the manual build and scheduled Google Drive build can inject the public connection details at build time:
 
 - `SUPABASE_URL` — the MRD Supabase project URL.
 - `SUPABASE_PUBLISHABLE_KEY` — the project's `sb_publishable_` key.
