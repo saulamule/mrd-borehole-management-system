@@ -468,15 +468,14 @@ const RESOURCES = __RESOURCES_DATA_JSON__;
 let VILLAGE_DEPLOYMENT = RESOURCES.village_deployment || {title:"Village Deployment",headers:[],rows:[]};
 const ISLAND_FRESHWATER = __ISLAND_FRESHWATER_JSON__;
 const TEAM_LOGISTICS = __TEAM_LOGISTICS_JSON__;
-const SUPABASE_URL = "https://hqbyesinztentfkwupbx.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ZVZ5R6csWRFxns6WIpk32Q_I9fw_CpC";
+const SUPABASE_URL = __SUPABASE_URL__;
+const SUPABASE_PUBLISHABLE_KEY = __SUPABASE_PUBLISHABLE_KEY__;
 let villageDataSource = "Google Drive fallback";
 try {
   const response = await fetch(
     SUPABASE_URL + "/rest/v1/village_deployments_public?select=source_row_no,site_name,team_type,team_number,division,deployment_status,reticulation_completed,reticulation_status,date_deployed&order=source_row_no.asc",
     {headers:{
       "apikey": SUPABASE_PUBLISHABLE_KEY,
-      "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY,
       "Accept": "application/json"
     }}
   );
@@ -696,7 +695,7 @@ $("deploymentMapCount").textContent="Reticulation completed sites: "+completedDe
 if(completedUnmatchedSites>completedCoordinateSites){
  $("deploymentMapNote").textContent="Some completed deployments still need valid latitude and longitude in the Village Deployment tracker. Add columns named Latitude and Longitude (decimal degrees) to plot those sites.";
 }else{
- $("deploymentMapNote").textContent="Completed deployments are plotted using matching borehole coordinates or valid Latitude/Longitude recorded in the Village Deployment tracker.";
+ $("deploymentMapNote").textContent="Completed reticulation sites are plotted using matching borehole coordinates or valid Latitude/Longitude recorded in the Village Deployment tracker.";
 }
 DATA.filter(d=>d.mapped).forEach(d=>{
  // Green pulsing marker is reserved for an exact site-name match whose
@@ -762,7 +761,7 @@ function render(){
    const icon=L.divIcon({className:"borehole-marker-icon",
     html:'<span class="completed-deployment-pulse"></span>',iconSize:[22,22],iconAnchor:[11,11]});
    const marker=L.marker([lat,lon],{icon});
-   marker.bindPopup("<div style='min-width:220px'><b style='color:#166534'>✓ DEPLOYMENT COMPLETED</b><br><b>"+esc(record.site)+"</b><br>Team: "+esc(record.teamNo||"Not recorded")+" · "+esc(record.teamType||"Not recorded")+"<br>Date deployed: "+esc(record.date||"Not recorded")+"<br>Division: "+esc(record.division||"Not recorded")+"<br>Remarks: "+esc(record.remarks||"Not recorded")+"<br><small>Location plotted from Village Deployment tracker coordinates.</small></div>");
+   marker.bindPopup("<div style='min-width:220px'><b style='color:#166534'>✓ RETICULATION COMPLETED</b><br><b>"+esc(record.site)+"</b><br>Team: "+esc(record.teamNo||"Not recorded")+" · "+esc(record.teamType||"Not recorded")+"<br>Date deployed: "+esc(record.date||"Not recorded")+"<br>Division: "+esc(record.division||"Not recorded")+"<br>Remarks: "+esc(record.remarks||"Not recorded")+"<br><small>Location plotted from Village Deployment tracker coordinates.</small></div>");
    marker.bindTooltip("✓ COMPLETED · "+record.site);
    completedCoordinateMarkers.push(marker);
    clusters.addLayer(marker);
